@@ -1,0 +1,248 @@
+/* Inline document sheet shared by Studio and Executive Reports. */
+
+.sop-inline-stage {
+    padding: 18px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(3, 19, 36, 0.72) 0%, rgba(5, 28, 52, 0.6) 100%);
+    border: 1px solid var(--color-border-subtle);
+    display: flex;
+    justify-content: center;
+}
+
+.sop-sheet {
+    position: relative;
+    width: min(100%, 860px);
+    background: #ffffff;
+    color: #0f172a;
+    border-radius: 6px;
+    box-shadow: 0 14px 36px rgba(0, 8, 20, 0.48), 0 0 0 1px rgba(148, 163, 184, 0.2);
+    overflow: hidden;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.sop-sheet__banner {
+    background: #0b1f3a;
+    color: #ffffff;
+    padding: 20px 26px 16px;
+}
+
+.sop-sheet__banner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 7px;
+}
+
+.sop-sheet__brand {
+    font-size: 0.67rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #93c5fd;
+    text-transform: uppercase;
+}
+
+.sop-sheet__status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.sop-sheet__status--approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.sop-sheet__status--draft {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.sop-sheet__status--outdated {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.sop-sheet__title {
+    margin: 0;
+    font-size: 1.32rem;
+    line-height: 1.2;
+    color: #ffffff;
+}
+
+.sop-sheet__sub {
+    margin-top: 5px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+}
+
+.sop-sheet__accent {
+    height: 4px;
+    background: #1d4ed8;
+}
+
+.sop-sheet__body {
+    padding: 20px 26px 24px;
+}
+
+.sop-sheet__mono {
+    font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.74rem;
+}
+
+.sop-sheet__control-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 18px;
+    font-size: 0.77rem;
+    border: 1px solid #cbd5e1;
+}
+
+.sop-sheet__control-grid th {
+    width: 18%;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 700;
+    text-align: left;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+}
+
+.sop-sheet__control-grid td {
+    width: 32%;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 7px 10px;
+    border: 1px solid #cbd5e1;
+}
+
+.sop-sheet__notice {
+    padding: 10px 14px;
+    margin-bottom: 18px;
+    border-left: 4px solid #d97706;
+    background: #fffbeb;
+    color: #78350f;
+    font-size: 0.79rem;
+    border-radius: 0 4px 4px 0;
+}
+
+.sop-sheet__notice--danger {
+    border-left-color: #dc2626;
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.sop-sheet__section {
+    margin-bottom: 18px;
+}
+
+.sop-sheet__section-title {
+    margin: 0 0 9px;
+    padding-bottom: 5px;
+    border-bottom: 2px solid #1d4ed8;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0b1f3a;
+}
+
+.sop-sheet__section-num {
+    color: #1d4ed8;
+    margin-right: 8px;
+}
+
+/* Override dark-theme MarkdownRenderer tokens inside light paper sheet */
+.sop-sheet__markdown {
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #334155;
+    --color-text-muted: #64748b;
+    --color-border: #cbd5e1;
+    --color-border-subtle: #e2e8f0;
+    --color-bg-tertiary: #f8fafc;
+    --color-bg-secondary: #f1f5f9;
+    --color-accent-primary: #1d4ed8;
+    color: #0f172a;
+    font-size: 0.87rem;
+    line-height: 1.62;
+}
+
+.sop-sheet__markdown h1,
+.sop-sheet__markdown h2,
+.sop-sheet__markdown h3,
+.sop-sheet__markdown h4,
+.sop-sheet__markdown strong {
+    color: #0b1f3a;
+}
+
+.sop-sheet__markdown ol,
+.sop-sheet__markdown ul {
+    padding-left: 20px;
+}
+
+.sop-sheet__markdown li {
+    margin-bottom: 5px;
+}
+
+.sop-sheet__markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: 0.79rem;
+}
+
+.sop-sheet__markdown th {
+    background: #0b1f3a;
+    color: #ffffff;
+    text-align: left;
+    padding: 6px 8px;
+}
+
+.sop-sheet__markdown td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #0f172a;
+}
+
+.sop-sheet__history {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.77rem;
+}
+
+.sop-sheet__history th {
+    background: #0b1f3a;
+    color: #ffffff;
+    text-align: left;
+    padding: 7px 9px;
+}
+
+.sop-sheet__history td {
+    padding: 7px 9px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #0f172a;
+}
+
+.sop-sheet__history tbody tr:nth-child(even) td {
+    background: #f8fafc;
+}
+
+@media (max-width: 700px) {
+    .sop-inline-stage {
+        padding: 10px;
+    }
+
+    .sop-sheet__banner,
+    .sop-sheet__body {
+        padding: 15px;
+    }
+
+    .sop-sheet__control-grid th,
+    .sop-sheet__control-grid td {
+        display: block;
+        width: 100%;
+    }
+}

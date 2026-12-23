@@ -1,0 +1,399 @@
+/* ============================================================
+ * Nexus Command — Controlled SOP Print Stylesheet (WeasyPrint A4)
+ * Aligned with ISO 9001:2015 §7.5 & EPA QA/G-6
+ * ============================================================ */
+
+@page {
+  size: A4;
+  margin: 23mm 16mm 21mm 16mm;
+  @top-left {
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7pt;
+    color: #475569;
+    letter-spacing: 0.35pt;
+    vertical-align: bottom;
+    padding-bottom: 2.8mm;
+    border-bottom: 0.6pt solid #cbd5e1;
+  }
+  @top-right {
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 7pt;
+    font-weight: bold;
+    color: #1d4ed8;
+    letter-spacing: 0.5pt;
+    vertical-align: bottom;
+    padding-bottom: 2.8mm;
+    border-bottom: 0.6pt solid #cbd5e1;
+  }
+  @bottom-left {
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    color: #64748b;
+    vertical-align: top;
+    padding-top: 2.8mm;
+    border-top: 0.6pt solid #cbd5e1;
+  }
+  @bottom-right {
+    font-family: "DejaVu Sans", sans-serif;
+    font-size: 6.8pt;
+    color: #64748b;
+    vertical-align: top;
+    padding-top: 2.8mm;
+    border-top: 0.6pt solid #cbd5e1;
+  }
+}
+
+html {
+  font-family: "DejaVu Sans", sans-serif;
+  color: #0f172a;
+  font-size: 9.2pt;
+  line-height: 1.52;
+}
+
+body {
+  margin: 0;
+  position: relative;
+}
+
+/* ---- Subtle watermark for unapproved drafts or outdated SOPs ---- */
+.watermark {
+  position: fixed;
+  top: 46%;
+  left: -8%;
+  width: 116%;
+  text-align: center;
+  transform: rotate(-34deg);
+  font-size: 30pt;
+  font-weight: bold;
+  letter-spacing: 3pt;
+  color: rgba(180, 83, 9, 0.08);
+  text-transform: uppercase;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.watermark--outdated {
+  color: rgba(185, 28, 28, 0.08);
+}
+
+.content-layer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Page 1 Institutional Document Control Header ---- */
+.doc-banner {
+  background: #0b1f3a;
+  color: #ffffff;
+  padding: 6.5mm 7.5mm 6mm 7.5mm;
+  border-radius: 2mm 2mm 0 0;
+}
+
+.doc-banner__top {
+  display: table;
+  width: 100%;
+  margin-bottom: 2.2mm;
+}
+
+.doc-banner__brand {
+  display: table-cell;
+  font-size: 7.4pt;
+  font-weight: bold;
+  letter-spacing: 1.8pt;
+  color: #93c5fd;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.doc-banner__status-cell {
+  display: table-cell;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0.9mm 2.8mm;
+  border-radius: 999pt;
+  font-size: 7.2pt;
+  font-weight: bold;
+  letter-spacing: 0.5pt;
+  text-transform: uppercase;
+}
+
+.status-badge--approved {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge--draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-badge--outdated {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.doc-banner__title {
+  margin: 0;
+  font-size: 16.5pt;
+  line-height: 1.2;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.doc-banner__sub {
+  margin-top: 1.6mm;
+  font-size: 8.4pt;
+  color: #cbd5e1;
+}
+
+.doc-accent {
+  height: 1.4mm;
+  background: #1d4ed8;
+}
+
+/* ---- Control Metadata Grid ---- */
+table.control-grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 5mm 0;
+  font-size: 8pt;
+  border: 0.6pt solid #cbd5e1;
+  border-top: none;
+}
+
+table.control-grid th {
+  width: 18%;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: bold;
+  text-align: left;
+  padding: 1.8mm 2.4mm;
+  border: 0.5pt solid #cbd5e1;
+  vertical-align: top;
+}
+
+table.control-grid td {
+  width: 32%;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 1.8mm 2.4mm;
+  border: 0.5pt solid #cbd5e1;
+  vertical-align: top;
+}
+
+.mono {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 7.6pt;
+}
+
+.muted {
+  color: #64748b;
+}
+
+/* ---- Callouts ---- */
+.callout {
+  padding: 2.5mm 3.5mm;
+  border-left: 2.4pt solid #1d4ed8;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 8.2pt;
+  margin: 0 0 4.5mm 0;
+  break-inside: avoid;
+}
+
+.callout--warn {
+  border-color: #d97706;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.callout--danger {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+/* ---- Flow Diagram Box ---- */
+.flow-block {
+  margin: 0 0 5.5mm 0;
+  padding: 3mm 3.5mm;
+  border: 0.6pt solid #e2e8f0;
+  border-radius: 1.6mm;
+  background: #f8fafc;
+  break-inside: avoid;
+}
+
+.flow-block__caption {
+  font-size: 7.6pt;
+  font-weight: bold;
+  color: #334155;
+  text-transform: uppercase;
+  letter-spacing: 0.45pt;
+  margin-bottom: 2mm;
+}
+
+.flow-block svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ---- Numbered SOP Sections ---- */
+.sop-section {
+  margin-bottom: 5mm;
+}
+
+.sop-section__heading {
+  font-size: 11.2pt;
+  font-weight: bold;
+  color: #0b1f3a;
+  margin: 0 0 2.4mm 0;
+  padding-bottom: 1.3mm;
+  border-bottom: 1pt solid #1d4ed8;
+  break-after: avoid;
+}
+
+.sop-section__num {
+  display: inline-block;
+  color: #1d4ed8;
+  margin-right: 2mm;
+}
+
+.sop-section__body p {
+  margin: 0 0 2.2mm 0;
+}
+
+.sop-section__body ul,
+.sop-section__body ol {
+  margin: 0 0 2.6mm 0;
+  padding-left: 5.5mm;
+}
+
+.sop-section__body li {
+  margin-bottom: 1.4mm;
+}
+
+.sop-section__body h3,
+.sop-section__body h4 {
+  font-size: 9.6pt;
+  color: #1e293b;
+  margin: 3mm 0 1.4mm 0;
+  break-after: avoid;
+}
+
+.sop-section__body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2.5mm 0 3.5mm 0;
+  font-size: 8.2pt;
+}
+
+.sop-section__body table th {
+  background: #0b1f3a;
+  color: #ffffff;
+  text-align: left;
+  padding: 1.5mm 2.2mm;
+  font-size: 7.6pt;
+}
+
+.sop-section__body table td {
+  padding: 1.4mm 2.2mm;
+  border-bottom: 0.5pt solid #e2e8f0;
+  vertical-align: top;
+}
+
+.sop-section__body code {
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 8pt;
+  background: #f1f5f9;
+  padding: 0.2mm 1mm;
+  border-radius: 1mm;
+}
+
+.sop-section__body pre {
+  background: #f8fafc;
+  border: 0.5pt solid #cbd5e1;
+  padding: 2.2mm 2.8mm;
+  border-radius: 1.2mm;
+  font-size: 7.6pt;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* ---- Revision History & Sign-Off Tables ---- */
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5mm 0 4.5mm 0;
+  font-size: 8pt;
+}
+
+table.data thead {
+  display: table-header-group;
+}
+
+table.data tr {
+  break-inside: avoid;
+}
+
+table.data th {
+  background: #0b1f3a;
+  color: #ffffff;
+  font-weight: bold;
+  text-align: left;
+  padding: 1.6mm 2.2mm;
+  font-size: 7.4pt;
+}
+
+table.data td {
+  padding: 1.5mm 2.2mm;
+  border-bottom: 0.5pt solid #e2e8f0;
+  vertical-align: top;
+}
+
+table.data tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+table.signoff {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 2mm 0 3.5mm 0;
+  font-size: 8.2pt;
+  break-inside: avoid;
+}
+
+table.signoff th {
+  background: #f1f5f9;
+  color: #334155;
+  text-align: left;
+  padding: 1.8mm 2.5mm;
+  border: 0.5pt solid #cbd5e1;
+  font-size: 7.6pt;
+}
+
+table.signoff td {
+  padding: 2.4mm 2.5mm;
+  border: 0.5pt solid #cbd5e1;
+  vertical-align: top;
+}
+
+.hash-box {
+  background: #f8fafc;
+  border: 0.6pt solid #cbd5e1;
+  border-radius: 1.4mm;
+  padding: 2mm 3mm;
+  font-family: "DejaVu Sans Mono", monospace;
+  font-size: 7.4pt;
+  color: #334155;
+  word-break: break-all;
+}
+
+.doc-footer-note {
+  margin-top: 3mm;
+  font-size: 7.2pt;
+  color: #64748b;
+}

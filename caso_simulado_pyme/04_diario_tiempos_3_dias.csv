@@ -1,0 +1,8 @@
+dia,hora_inicio,hora_fin,duracion_min,perfil,tarea_real,sistema_usado,interrupcion_o_error,clasificacion_lean_sugerida
+2026-11-24,08:30,09:05,35,Administracion,Descifrar 3 pedidos de WhatsApp y preguntar SKU por telefono,WhatsApp,Faltan codigos SKU y unidades por caja,NVA_Evitable_PokaYoke
+2026-11-24,09:05,09:45,40,Administracion,Copiar manualmente 4 pedidos a Holded,Holded,Error al teclear precio unitario en 1 pedido,Automatizable_n8n
+2026-11-24,09:45,10:15,30,Administracion,Rellenar Excel_Historico_2022.xlsx y duplicar PDFs en Drive,Excel y Google Drive,Nadie consulta este archivo desde 2024,ELIMINAR_Coste_Cero
+2026-11-24,10:15,10:50,35,Administracion,Esperar respuesta de almacen y perseguir aprobacion de credito,WhatsApp y Email,2 pedidos urgentes bloqueados >2.5 horas,Cuello_Botella_TOC
+2026-11-25,08:45,09:25,40,Administracion,Corregir factura rectificativa por tarifa mal aplicada,Holded,Retrabajo por error manual (COPQ),Error_Retrabajo
+2026-11-25,11:00,11:30,30,Direccion,Negociar acuerdo anual de precios con Hotel ClienteEstrella,Telefono,Requiere criterio comercial y empatia humana,MANTENER_HUMANO
+2026-11-26,09:00,09:50,50,Almacen,Revisar estanterias para confirmar stock de 6 pedidos entrantes,Holded y WhatsApp,Stock en ERP desactualizado al mediodia,Automatizar_Sync_Stock

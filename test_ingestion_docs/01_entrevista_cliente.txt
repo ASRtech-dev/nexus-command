@@ -1,0 +1,8 @@
+Entrevista de Descubrimiento — FerreMax Distribución PyME
+Interlocutor: Carlos Mendoza (carlos.mendoza@ferremax-pyme.example | Tel: +34 612 345 678)
+DNI: 12.345.678-Z | Cuenta bancaria cobros: ES91 2100 0418 4502 0005 1332
+
+Resumen del proceso actual (As-Is):
+Cada mes recibimos unas 320 facturas de proveedores por Email y WhatsApp.
+El equipo administrativo tarda unos 45 minutos por lote copiando datos de forma manual desde PDFs a Excel y luego a Odoo.
+El principal cuello de botella ocurre al validar albaranes: hay errores frecuentes, códigos duplicados y retrasos de hasta 2 horas cuando falta una confirmación.

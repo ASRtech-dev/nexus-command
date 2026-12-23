@@ -1,0 +1,120 @@
+{
+  "name": "WF-G1 — Global n8n Error Watchdog & Direct Escalation (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "g1-error-trigger",
+      "name": "Global Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [220, 220],
+      "parameters": {}
+    },
+    {
+      "id": "g1-format",
+      "name": "Normalize Failure & Prepare Direct Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 220],
+      "parameters": {
+        "jsCode": "function scrubPii(s) {\n  return String(s || '').replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g, '[EMAIL]').replace(/\\b[A-Z]{2}\\d{2}[A-Z0-9\\s-]{11,30}\\b/gi, '[IBAN]').replace(/Bearer\\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]').replace(/\\b\\d{8,19}\\b/g, '[ID]').slice(0, 300);\n}\nconst raw = $input.first()?.json || {};\nconst wfName = String(raw.workflow?.name || raw.workflow?.id || 'unknown-workflow').slice(0, 120);\nconst failedNode = String(raw.execution?.lastNodeExecuted || 'unknown-node').slice(0, 120);\nconst execId = String(raw.execution?.id || 'n/a');\nconst errMsg = scrubPii(raw.execution?.error?.message || raw.error?.message || 'Unhandled n8n workflow error');\nconst externalUrl = String($env.WAR_ROOM_WEBHOOK_URL || '').trim();\nconst chatId = String($env.TELEGRAM_CHAT_ID || '').trim();\nconst text = `[NEXUS WATCHDOG CRITICAL] Workflow \"${wfName}\" failed at node \"${failedNode}\" (exec ${execId}): ${errMsg}`;\nconst outboundBody = chatId ? { chat_id: chatId, text, content: text } : { text, content: text };\nreturn [{ json: { workflow_id: wfName, failed_node: failedNode, execution_id: execId, error_message: errMsg, external_url: externalUrl, outbound_body: outboundBody } }];"
+      }
+    },
+    {
+      "id": "g1-telemetry",
+      "name": "Log Execution Error to FastAPI Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [760, 220],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: $('Normalize Failure & Prepare Direct Alert').first().json.workflow_id, source: 'n8n_watchdog', event_type: 'execution_error', status: 'error', payload: { failed_node: $('Normalize Failure & Prepare Direct Alert').first().json.failed_node, execution_id: $('Normalize Failure & Prepare Direct Alert').first().json.execution_id, error_message: $('Normalize Failure & Prepare Direct Alert').first().json.error_message } }) }}"
+      }
+    },
+    {
+      "id": "g1-has-external",
+      "name": "Direct War-Room Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1040, 220],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-g1-ext-url",
+              "leftValue": "={{ $('Normalize Failure & Prepare Direct Alert').first().json.external_url }}",
+              "rightValue": "",
+              "operator": {"type": "string", "operation": "notEmpty"}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "g1-direct-alert",
+      "name": "Send Direct Watchdog Alert (Bypass FastAPI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 140],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Normalize Failure & Prepare Direct Alert').first().json.external_url }}",
+        "options": {
+          "timeout": 8000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Normalize Failure & Prepare Direct Alert').first().json.outbound_body) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Global Workflow Error Trigger": {
+      "main": [[{"node": "Normalize Failure & Prepare Direct Alert", "type": "main", "index": 0}]]
+    },
+    "Normalize Failure & Prepare Direct Alert": {
+      "main": [[{"node": "Log Execution Error to FastAPI Telemetry", "type": "main", "index": 0}]]
+    },
+    "Log Execution Error to FastAPI Telemetry": {
+      "main": [[{"node": "Direct War-Room Webhook Configured?", "type": "main", "index": 0}]]
+    },
+    "Direct War-Room Webhook Configured?": {
+      "main": [
+        [{"node": "Send Direct Watchdog Alert (Bypass FastAPI)", "type": "main", "index": 0}],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

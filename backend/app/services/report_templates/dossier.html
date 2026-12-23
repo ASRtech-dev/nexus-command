@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block cover_notice %}Figures are deterministic estimates computed from the stated assumptions; no figure in this document was produced by an AI model.{% endblock %}
+{% block content %}
+
+<section class="exec">
+  <h2 class="section"><span class="num">1</span>Executive Summary</h2>
+  <table class="kpis">
+    <tr>
+      {% for k in d.kpis %}
+      <td>
+        <div class="kpi-label">{{ k.label }}</div>
+        <div class="kpi-value">{{ k.value }}</div>
+        <div class="kpi-note">{{ k.note }}</div>
+      </td>
+      {% endfor %}
+    </tr>
+  </table>
+  {% if d.narrative %}
+  <h3>Key messages</h3>
+  <ul class="narrative">
+    {% for b in d.narrative %}<li>{{ b }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  <table class="split"><tr>
+    <td class="split-left">
+      <h3>Scope of this analysis</h3>
+      <table class="facts">
+        {% for f in d.scope %}<tr><th>{{ f.label }}</th><td>{{ f.value }}</td></tr>{% endfor %}
+      </table>
+    </td>
+    <td class="split-right">
+      <h3>Largest savings opportunities</h3>
+      {% if d.top_opportunities %}
+      <table class="data compact">
+        <thead><tr><th>Step</th><th class="num">Annual savings</th></tr></thead>
+        <tbody>
+          {% for s in d.top_opportunities %}
+          <tr><td>{{ s.name }}<div class="small muted">{{ s.action }}</div></td><td class="num">{{ s.savings }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="muted">No step-level savings were identified.</p>{% endif %}
+    </td>
+  </tr></table>
+  <div class="callout">
+    <strong>Decision requested:</strong> the process owner validates the As-Is facts, then the client
+    sponsor approves a limited pilot. Nothing is automated, and no workflow is activated, before that sign-off.
+  </div>
+</section>
+
+<section class="section-break">
+  <h2 class="section"><span class="num">2</span>As-Is vs To-Be</h2>
+  <table class="compare keep">
+    <thead><tr><th>Indicator</th><th>As-Is</th><th>To-Be</th><th>Change</th></tr></thead>
+    <tbody>
+      {% for row in d.compare %}
+      <tr><th>{{ row.label }}</th><td>{{ row.before }}</td><td>{{ row.after }}</td><td>{{ row.change }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if d.projected_to_be %}
+  <div class="callout warn">No To-Be process has been designed yet. The To-Be flow below is projected from
+    the per-step recommendations; its timings will be measured once it is designed.</div>
+  {% endif %}
+  {% if d.graph_comparison_narrative %}
+  {% set narrative = d.graph_comparison_narrative %}
+  <h3>Comparison narrative · To-Be revision {{ narrative.revision }}</h3>
+  <p class="small muted">{% if narrative.mode == 'gemini' %}Gemini analysis{% else %}Deterministic summary{% endif %}</p>
+  <p>{{ narrative.differences }}</p>
+  <h4>Assessment and trade-offs</h4>
+  <p>{{ narrative.rationale }}</p>
+  <h4>How the To-Be works</h4>
+  <p>{{ narrative.process_explanation }}</p>
+  <h4>Three ideas to test</h4>
+  <ol class="narrative">
+    {% for idea in narrative.ideas %}<li>{{ idea }}</li>{% endfor %}
+  </ol>
+  {% endif %}
+
+  <div class="legend">
+    Value class:<span class="sw" style="background:#dcfce7"></span>Value-adding
+    <span class="sw" style="background:#fef3c7"></span>Business-required
+    <span class="sw" style="background:#fee2e2"></span>Non-value-adding
+    <span class="sw" style="background:#f1f5f9; border-style: dashed"></span>Eliminated
+    <span class="sw" style="background:#dbeafe"></span>Automated / assisted (To-Be)
+  </div>
+
+  {% if as_is_svg %}
+  <div class="flow-caption">As-Is flow by role (steps in sequence; eliminated steps are struck through)</div>
+  <div class="flow">{{ as_is_svg | safe }}</div>
+  {% endif %}
+  {% if to_be_svg %}
+  <div class="flow-caption">To-Be flow by role{% if d.projected_to_be %} (projected){% endif %}</div>
+  <div class="flow">{{ to_be_svg | safe }}</div>
+  {% endif %}
+
+  <h3>Step-by-step recommendations</h3>
+  <table class="data">
+    <thead>
+      <tr><th>#</th><th>Step</th><th>Role</th><th>Value class</th><th class="num">Time</th><th class="num">Wait</th><th>Recommended action</th><th class="num">Savings / yr</th></tr>
+    </thead>
+    <tbody>
+      {% for s in d.as_is_steps %}
+      <tr class="{% if s.eliminated %}eliminated{% endif %}">
+        <td>{{ loop.index }}</td>
+        <td class="step-name">{{ s.name }}{% if s.bottleneck %} <span class="tag">Constraint</span>{% endif %}</td>
+        <td>{{ s.lane }}</td>
+        <td><span class="vc vc-{{ s.value_class }}">{{ s.value_class_label }}</span></td>
+        <td class="num">{{ s.time }}</td>
+        <td class="num">{{ s.wait }}</td>
+        <td>{{ s.action }}{% if s.eliminated %} <span class="tag grey">Removed</span>{% endif %}</td>
+        <td class="num">{{ s.savings }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<section class="section-break">
+  <h2 class="section"><span class="num">3</span>Methodology findings</h2>
+  <p class="lead">Results of the deterministic Lean Six Sigma analysis of the As-Is process.</p>
+  <table class="data">
+    <thead><tr><th>Method</th><th>Finding</th><th>What it means</th></tr></thead>
+    <tbody>
+      {% for f in d.findings %}
+      <tr><td><strong>{{ f.method }}</strong></td><td>{{ f.finding }}</td><td>{{ f.meaning }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="section" style="margin-top: 7mm"><span class="num">4</span>ROI &amp; NPV</h2>
+  <table class="data keep">
+    <thead><tr><th>Item</th><th class="num">Value</th><th>Basis</th></tr></thead>
+    <tbody>
+      {% for r in d.roi_rows %}
+      <tr class="{{ r.cls }}"><td>{{ r.label }}</td><td class="num">{{ r.value }}</td><td class="muted">{{ r.basis }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h3>Assumptions</h3>
+  <table class="facts assumptions keep">
+    {% for pair in d.assumptions | batch(2) %}
+    <tr>{% for a in pair %}<th>{{ a.label }}</th><td class="num">{{ a.value }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  <p class="small muted">All figures are copied from the deterministic ROI engine for the analysis run named above; this document does not recalculate them.</p>
+
+  <h2 class="section" style="margin-top: 7mm"><span class="num">5</span>Risks &amp; controls</h2>
+  <table class="data">
+    <thead><tr><th style="width: 34%">Risk</th><th>Control in place</th></tr></thead>
+    <tbody>
+      {% for r in d.risks %}<tr><td><strong>{{ r.risk }}</strong></td><td>{{ r.control }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h2 class="section" style="margin-top: 7mm"><span class="num">6</span>Next steps &amp; RACI</h2>
+  <ol class="narrative">
+    {% for s in d.next_steps %}<li>{{ s }}</li>{% endfor %}
+  </ol>
+  <h3>RACI</h3>
+  <table class="data raci keep">
+    <thead><tr><th>Activity</th>{% for role in d.raci_roles %}<th class="cell">{{ role }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in d.raci_rows %}
+      <tr><td><strong>{{ row.activity }}</strong></td>{% for c in row.cells %}<td class="cell">{{ c }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="small muted">R = Responsible, A = Accountable, C = Consulted, I = Informed. The Nexus AI agent only proposes; it cannot approve or sign off.</p>
+
+  <div class="keep">
+    <h3>Sign-off</h3>
+    <table class="signoff">
+      <thead><tr><th>Role</th><th>Name</th><th>Signature</th><th style="width: 26mm">Date</th></tr></thead>
+      <tbody>
+        <tr><td class="role">Process owner</td><td></td><td></td><td></td></tr>
+        <tr><td class="role">Client sponsor</td><td></td><td></td><td></td></tr>
+        <tr><td class="role">Consultant</td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

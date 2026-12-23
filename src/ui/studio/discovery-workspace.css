@@ -1,0 +1,498 @@
+/* ============================================================
+ * Nexus Command — Restructured Discovery & RAG Workspace
+ * Clear 3-Step Visual Journey: 1. Ingest -> 2. Indexed -> 3. As-Is Map
+ * ============================================================ */
+
+.discovery-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* ---- Discovery & RAG Introductory Guide Banner ---- */
+
+.discovery-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    background: linear-gradient(95deg, rgba(14, 165, 233, 0.1) 0%, rgba(4, 24, 44, 0.72) 55%, rgba(99, 102, 241, 0.08) 100%);
+}
+
+.discovery-intro__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.discovery-intro__content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+.discovery-intro__title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.discovery-intro__body {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    max-width: 92ch;
+}
+
+.discovery-intro__body strong {
+    color: var(--color-text-primary);
+}
+
+.discovery-intro__highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+}
+
+.discovery-intro__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--color-border-subtle);
+}
+
+/* ---- Primary 2-Column Flow (Step 1 + Step 2) ---- */
+
+.discovery-primary-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+    gap: var(--space-lg);
+    align-items: start;
+}
+
+.discovery-step-card {
+    padding: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.discovery-step-card--step1 {
+    border-top: 3px solid rgba(56, 189, 248, 0.72);
+}
+
+.discovery-step-card--step2 {
+    border-top: 3px solid rgba(52, 211, 153, 0.72);
+}
+
+.discovery-step-card--step3 {
+    border-top: 3px solid rgba(129, 140, 248, 0.72);
+}
+
+.discovery-step__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.discovery-step__heading-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.discovery-step__number-pill {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.discovery-step__number-pill--1 {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28) 0%, rgba(56, 189, 248, 0.12) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    color: #bae6fd;
+}
+
+.discovery-step__number-pill--2 {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(52, 211, 153, 0.12) 100%);
+    border: 1.5px solid rgba(52, 211, 153, 0.55);
+    color: #a7f3d0;
+}
+
+.discovery-step__number-pill--3 {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(129, 140, 248, 0.12) 100%);
+    border: 1.5px solid rgba(165, 180, 252, 0.55);
+    color: #e0e7ff;
+}
+
+.discovery-step__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.discovery-step__eyebrow {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+}
+
+.discovery-step__eyebrow--1 { color: #7dd3fc; }
+.discovery-step__eyebrow--2 { color: #6ee7b7; }
+.discovery-step__eyebrow--3 { color: #c7d2fe; }
+
+.discovery-step__title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-text-primary);
+}
+
+/* ---- Clear, Larger Didactic Guidance Box per Step ---- */
+
+.discovery-step__guide {
+    margin: 0;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--color-text-secondary);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.discovery-step__guide--1 {
+    border-left: 3px solid rgba(56, 189, 248, 0.65);
+    background: rgba(14, 165, 233, 0.06);
+}
+
+.discovery-step__guide--2 {
+    border-left: 3px solid rgba(52, 211, 153, 0.65);
+    background: rgba(16, 185, 129, 0.06);
+}
+
+.discovery-step__guide--3 {
+    border-left: 3px solid rgba(129, 140, 248, 0.65);
+    background: rgba(99, 102, 241, 0.07);
+}
+
+.discovery-step__guide strong {
+    color: var(--color-text-primary);
+}
+
+/* ---- Clean Styled File Picker (Step 1) ---- */
+
+.discovery-dropzone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px dashed rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.05);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.discovery-dropzone:hover {
+    border-color: var(--color-accent-primary);
+    background: rgba(56, 189, 248, 0.1);
+}
+
+.discovery-dropzone--selected {
+    border-style: solid;
+    border-color: rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.discovery-dropzone__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.discovery-dropzone__info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.discovery-dropzone__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.discovery-dropzone__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.discovery-dropzone__name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.discovery-dropzone__formats {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+}
+
+/* ---- Compact Indexed Document Cards (Step 2) ---- */
+
+.discovery-doc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.discovery-doc-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    transition: border-color 0.14s ease;
+}
+
+.discovery-doc-item:hover {
+    border-color: rgba(140, 203, 233, 0.28);
+}
+
+.discovery-doc-item--linked {
+    border-left: 3px solid rgba(52, 211, 153, 0.65);
+}
+
+.discovery-doc-item__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.discovery-doc-item__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 200px;
+}
+
+.discovery-doc-item__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(14, 165, 233, 0.13);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.discovery-doc-item__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.discovery-doc-item__filename {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.discovery-doc-item__pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+}
+
+.discovery-doc-item__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.discovery-doc-item__actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.discovery-doc-item__linked-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 9999px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    color: #6ee7b7;
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.discovery-doc-item__promote {
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.discovery-doc-item__promote-summary {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.discovery-doc-item__promote-body {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.discovery-unlinked-drawer {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.discovery-unlinked-drawer__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+}
+
+.discovery-unlinked-drawer__summary::-webkit-details-marker {
+    display: none;
+}
+
+.discovery-unlinked-drawer__summary::before {
+    content: '▸';
+    font-size: 0.75rem;
+    color: var(--color-accent-primary);
+    transition: transform 0.14s ease;
+}
+
+.discovery-unlinked-drawer[open] > .discovery-unlinked-drawer__summary::before {
+    transform: rotate(90deg);
+}
+
+.discovery-unlinked-drawer__summary:hover {
+    color: var(--color-text-primary);
+}
+
+.discovery-unlinked-drawer__list {
+    margin-top: 10px;
+}
+
+@media (max-width: 960px) {
+    .discovery-primary-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Evidence a To-Be inherits, read-only, from the As-Is it was derived from */
+.discovery-doc-item__inherited-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.12);
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.discovery-inherited {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.discovery-inherited__head {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.discovery-inherited__note {
+    margin: 4px 0 10px;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+}

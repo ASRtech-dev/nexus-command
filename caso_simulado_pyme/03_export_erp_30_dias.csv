@@ -1,0 +1,24 @@
+case_id,client_account,channel,step_name,owner_role,started_at,completed_at,touch_min,wait_min,rework_flag,order_amount_eur,notes
+PED-2026-1001,Hotel Bahia Valencia,WhatsApp,1_Recepcion_Pedido,Administracion,2026-11-02T08:15:00,2026-11-02T08:27:00,12,25,0,1850,Texto libre sin codigos SKU
+PED-2026-1001,Hotel Bahia Valencia,Holded,2_Registro_Manual_Holded,Administracion,2026-11-02T08:52:00,2026-11-02T09:04:00,12,15,0,1850,Copia manual lineas desde WhatsApp
+PED-2026-1001,Hotel Bahia Valencia,Drive,3_Copia_Excel_Historico_NVA,Administracion,2026-11-02T09:04:00,2026-11-02T09:11:00,7,0,0,1850,Archivo Excel_Historico_2022 que nadie consulta
+PED-2026-1001,Hotel Bahia Valencia,WhatsApp,4_Validacion_Stock_y_Credito_TOC,Almacen_Direccion,2026-11-02T09:11:00,2026-11-02T12:15:00,10,174,1,1850,Cuello de botella: espera stock + aprobacion >1500 EUR + SKU erroneo
+PED-2026-1001,Hotel Bahia Valencia,Holded,5_Correccion_Retrabajo,Administracion,2026-11-02T12:15:00,2026-11-02T12:50:00,35,20,1,1850,Reemision de albaran por referencia equivocada
+PED-2026-1001,Hotel Bahia Valencia,Email,6_Confirmacion_y_Expedicion,Almacen,2026-11-02T13:10:00,2026-11-02T13:18:00,8,10,0,1850,Confirmado tarde al cliente
+PED-2026-1002,Restaurante La Marina,Email,1_Recepcion_Pedido,Administracion,2026-11-03T09:00:00,2026-11-03T09:10:00,10,20,0,640,PDF adjunto sin formato estandar
+PED-2026-1002,Restaurante La Marina,Holded,2_Registro_Manual_Holded,Administracion,2026-11-03T09:30:00,2026-11-03T09:42:00,12,10,0,640,Copia manual en Holded
+PED-2026-1002,Restaurante La Marina,Drive,3_Copia_Excel_Historico_NVA,Administracion,2026-11-03T09:42:00,2026-11-03T09:49:00,7,0,0,640,Doble archivo manual sin valor
+PED-2026-1002,Restaurante La Marina,WhatsApp,4_Validacion_Stock_y_Credito_TOC,Almacen_Direccion,2026-11-03T09:49:00,2026-11-03T12:25:00,8,148,0,640,Espera respuesta camion de descarga
+PED-2026-1002,Restaurante La Marina,Email,6_Confirmacion_y_Expedicion,Almacen,2026-11-03T12:35:00,2026-11-03T12:41:00,6,10,0,640,OK sin retrabajo
+PED-2026-1003,Catering Levante SL,WhatsApp,1_Recepcion_Pedido,Administracion,2026-11-05T10:10:00,2026-11-05T10:25:00,15,30,0,2240,Audio + foto borrosa lista de compra
+PED-2026-1003,Catering Levante SL,Holded,2_Registro_Manual_Holded,Administracion,2026-11-05T10:55:00,2026-11-05T11:10:00,15,15,1,2240,Error tarifa aplicada (no uso TarifaVIP2026)
+PED-2026-1003,Catering Levante SL,Drive,3_Copia_Excel_Historico_NVA,Administracion,2026-11-05T11:10:00,2026-11-05T11:17:00,7,0,0,2240,Doble registro innecesario
+PED-2026-1003,Catering Levante SL,WhatsApp,4_Validacion_Stock_y_Credito_TOC,Almacen_Direccion,2026-11-05T11:17:00,2026-11-05T14:40:00,12,191,1,2240,Bloqueado >3h esperando aprobacion credito + rotura stock
+PED-2026-1003,Catering Levante SL,Holded,5_Correccion_Retrabajo,Administracion,2026-11-05T14:40:00,2026-11-05T15:18:00,38,15,1,2240,Factura rectificativa y llamada disculpa
+PED-2026-1004,Cafeterias Centro,Email,1_Recepcion_Pedido,Administracion,2026-11-10T08:30:00,2026-11-10T08:38:00,8,15,0,490,Email con tabla limpia
+PED-2026-1004,Cafeterias Centro,Holded,2_Registro_Manual_Holded,Administracion,2026-11-10T08:53:00,2026-11-10T09:03:00,10,10,0,490,Entrada manual Holded
+PED-2026-1004,Cafeterias Centro,Drive,3_Copia_Excel_Historico_NVA,Administracion,2026-11-10T09:03:00,2026-11-10T09:10:00,7,0,0,490,Excel historico NVA
+PED-2026-1004,Cafeterias Centro,WhatsApp,4_Validacion_Stock_y_Credito_TOC,Almacen_Direccion,2026-11-10T09:10:00,2026-11-10T11:45:00,7,148,0,490,Espera confirmacion manual almacen
+PED-2026-1004,Cafeterias Centro,Email,6_Confirmacion_y_Expedicion,Almacen,2026-11-10T11:55:00,2026-11-10T12:01:00,6,10,0,490,Entregado
+PED-2026-1005,Grupo Gastro Sur,WhatsApp,1_Recepcion_Pedido,Administracion,2026-11-18T11:00:00,2026-11-18T11:14:00,14,20,0,1720,Pedido urgente viernes sin referencias
+PED-2026-1005,Grupo Gastro Sur,Holded,4_Validacion_Stock_y_Credito_TOC,Almacen_Direccion,2026-11-18T11:34:00,2026-11-18T14:50:00,11,185,0,1720,Cuello de botella critico en aprobacion de credito y stock

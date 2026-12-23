@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{ title }}</title>
+<style>
+{{ css | safe }}
+@page {
+  @top-left { content: "{{ css_header | safe }}"; }
+  @bottom-left { content: "{{ css_footer | safe }}"; }
+  @bottom-right { content: "Page " counter(page) " / {% if page_total %}{{ page_total }}{% else %}" counter(pages) "{% endif %}"; }
+}
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="cover-band">
+    <div class="cover-brand">NEXUS COMMAND</div>
+    <div class="cover-type">{{ report_type_label }}</div>
+    <h1 class="cover-title">{{ cover_title }}</h1>
+    <div class="cover-company">{{ client_name }}</div>
+  </div>
+  <div class="cover-accent"></div>
+  <div class="cover-body">
+    <table class="cover-meta">
+      <tr><th>Company</th><td>{{ client_name }}</td></tr>
+      {% if process_name %}<tr><th>Process</th><td>{{ process_name }}</td></tr>{% endif %}
+      <tr><th>Report type</th><td>{{ report_type_label }}</td></tr>
+      <tr><th>Sealed (UTC)</th><td>{{ sealed_at }}</td></tr>
+      <tr><th>Prepared by</th><td>{{ created_by }}</td></tr>
+      <tr><th>Status</th><td><span class="status-pill">Sealed &ndash; SOP 04</span></td></tr>
+      <tr><th>Integrity (SHA-256)</th><td class="mono">{{ short_hash }}</td></tr>
+    </table>
+    {% if previous_report_id %}
+    <div class="cover-supersedes">
+      <strong>Compensation record.</strong> This report supersedes report
+      <span class="mono">{{ previous_report_id }}</span>. The original remains sealed and unchanged.
+      {% if adjustment_reason %}<br />Reason: {{ adjustment_reason }}{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="cover-notice">
+    Confidential &middot; prepared for {{ client_name }}.
+    {% block cover_notice %}{% endblock %}
+    The full SHA-256 fingerprint and verification steps are on the last page.
+  </div>
+</section>
+
+{% block content %}{% endblock %}
+
+<section class="integrity">
+  <h2 class="section"><span class="num">{{ integrity_section_number }}</span>Integrity &amp; verification</h2>
+  <p class="lead">This document was sealed under SOP 04. The sealed record is append-only: the database
+    rejects any update or deletion. Corrections are issued as new compensation records that reference
+    the original.</p>
+  <div class="hash-box">{{ snapshot_hash }}</div>
+  <table class="integrity-table">
+    <tr><th>Report ID</th><td class="mono">{{ report_id or "n/a" }}</td></tr>
+    <tr><th>Company</th><td>{{ client_name }}</td></tr>
+    <tr><th>Sealed (UTC)</th><td>{{ sealed_at }}</td></tr>
+    <tr><th>Sealed by</th><td>{{ created_by }}</td></tr>
+    <tr><th>Report type</th><td>{{ report_type_label }} <span class="muted">({{ report_type }})</span></td></tr>
+    <tr><th>Compensation chain</th><td>
+      {% if previous_report_id %}Supersedes <span class="mono">{{ previous_report_id }}</span>{% if adjustment_reason %} &mdash; {{ adjustment_reason }}{% endif %}
+      {% else %}Original record (no earlier version){% endif %}
+    </td></tr>
+    <tr><th>Hash covers</th><td>Company ID, title, report type, report content, structured snapshot,
+      superseded report ID and adjustment reason (canonical sorted JSON, SHA-256).</td></tr>
+  </table>
+  <h3>How to verify</h3>
+  <ol class="verify">
+    <li>Sign in to Nexus Command with access to {{ client_name }}.</li>
+    <li>Call <span class="mono">GET /api/v1/reports/{{ report_id or "{report_id}" }}/verify</span>.</li>
+    <li>Confirm that <span class="mono">integrity_valid</span> is <span class="mono">true</span> and that
+      <span class="mono">stored_hash</span> matches the fingerprint above.</li>
+    <li>Any change to the sealed content produces a different hash and is reported as tampering.</li>
+  </ol>
+  <div class="renderer">Rendered by {{ renderer_version }}. The page layout is not part of the hash;
+    only the sealed content and snapshot are.</div>
+</section>
+
+</body>
+</html>

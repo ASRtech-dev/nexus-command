@@ -1,0 +1,232 @@
+/* ============================================================
+ * Nexus Command — Tab 4 (4. Implementation)
+ * Unified visual language matching Tabs 1, 2 & 3
+ * ============================================================ */
+
+.impl-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.impl-steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--space-lg);
+    align-items: stretch;
+}
+
+.impl-steps-grid > .discovery-step-card {
+    height: 100%;
+}
+
+/* ---- Pre-flight Readiness Checklist (Step 1) ---- */
+
+.impl-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.impl-check-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+}
+
+.impl-check-row--ok {
+    border-left: 3px solid rgba(52, 211, 153, 0.7);
+}
+
+.impl-check-row--warn {
+    border-left: 3px solid rgba(251, 191, 36, 0.7);
+}
+
+.impl-check-row--block {
+    border-left: 3px solid rgba(248, 113, 113, 0.78);
+    background: rgba(239, 68, 68, 0.06);
+}
+
+.impl-check-row__left {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+}
+
+.impl-check-row__icon {
+    margin-top: 1px;
+    flex-shrink: 0;
+}
+
+.impl-check-row__title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.3;
+}
+
+.impl-check-row__meta {
+    font-size: 0.74rem;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+/* ---- Step Summary Strip ---- */
+
+.impl-step-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+/* ---- Live Draft Result Card (Step 2) ---- */
+
+.impl-result-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+}
+
+.impl-result-box--deployed {
+    border-color: rgba(52, 211, 153, 0.42);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.impl-result-box--pending {
+    border-color: rgba(56, 189, 248, 0.4);
+    background: rgba(14, 165, 233, 0.08);
+}
+
+.impl-result-box--blocked {
+    border-color: rgba(248, 113, 113, 0.48);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.impl-result-box--warn {
+    border-color: rgba(251, 191, 36, 0.42);
+    background: rgba(245, 158, 11, 0.08);
+}
+
+.impl-result-box__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.impl-result-box__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.impl-result-box__desc {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+}
+
+.impl-result-box__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+}
+
+.impl-result-box__mono {
+    font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+    color: var(--color-text-primary);
+}
+
+.impl-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+/* ---- History Card ---- */
+
+.impl-history-card {
+    padding: 14px 18px;
+}
+
+.impl-history-card__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.impl-history-card__summary::-webkit-details-marker {
+    display: none;
+}
+
+.impl-history-list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.impl-history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    font-size: 0.76rem;
+}
+
+.impl-history-item__left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.impl-history-item__right {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 960px) {
+    .impl-steps-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

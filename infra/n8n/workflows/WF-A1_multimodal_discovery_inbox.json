@@ -1,0 +1,134 @@
+{
+  "name": "WF-A1 — Multimodal Discovery Inbox by Company (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "a1-trigger-file",
+      "name": "Watch /data/intake Folder",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "typeVersion": 1,
+      "position": [240, 220],
+      "parameters": {
+        "triggerOn": "folder",
+        "path": "/data/intake",
+        "events": [
+          "add"
+        ],
+        "options": {
+          "ignoreInitial": true,
+          "awaitWriteFinish": true,
+          "stabilityThreshold": 1500,
+          "pollInterval": 500
+        }
+      }
+    },
+    {
+      "id": "a1-extract-name",
+      "name": "Resolve Client Folder & Filename",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [520, 220],
+      "parameters": {
+        "jsCode": "const allowed = new Set(['.txt', '.md', '.csv', '.json', '.pdf', '.docx', '.mp3', '.wav', '.m4a', '.ogg', '.webm']);\nconst companyId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;\nconst root = '/data/intake/';\nconst out = [];\nfor (const item of $input.all()) {\n  const path = String(item.json.path || '').replace(/\\\\/g, '/');\n  if (!path.startsWith(root)) continue;\n  const filename = path.slice(root.length);\n  const parts = filename.split('/');\n  if (parts.length < 2 || parts.length > 4 || !companyId.test(parts[0])) continue;\n  if (parts.some(part => !part || part.startsWith('.') || part.startsWith('~$') || part.includes(':'))) continue;\n  const base = parts[parts.length - 1];\n  const extension = base.slice(base.lastIndexOf('.')).toLowerCase();\n  if (!allowed.has(extension)) continue;\n  out.push({ json: { filename, client_id: parts[0].toLowerCase() } });\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "a1-post-ingest",
+      "name": "Index company evidence in FastAPI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [800, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/ingestion/intake-file",
+        "options": {
+          "timeout": 60000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ client_id: $json.client_id, filename: $json.filename, use_llm: ($env.WF_A1_USE_LLM === 'true'), auto_create_process: false }) }}"
+      }
+    },
+    {
+      "id": "a1-telemetry",
+      "name": "Log Discovery Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 10000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-A1', client_id: $json.client_id || null, event_type: ($json.error || !$json.id) ? 'execution_error' : 'execution_ok', status: ($json.error || !$json.id) ? 'error' : 'ok', payload: { document_id: $json.id || null, chunks: $json.chunks_indexed || 0, deduplicated: $json.deduplicated || false } }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Watch /data/intake Folder": {
+      "main": [
+        [
+          {
+            "node": "Resolve Client Folder & Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Client Folder & Filename": {
+      "main": [
+        [
+          {
+            "node": "Index company evidence in FastAPI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Index company evidence in FastAPI": {
+      "main": [
+        [
+          {
+            "node": "Log Discovery Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

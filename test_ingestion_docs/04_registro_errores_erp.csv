@@ -1,0 +1,5 @@
+fecha,cliente_email,nif,sistema_origen,sistema_destino,incidencia,tiempo_espera_min,errores
+2026-11-20,ana.lopez@talleruno.example,45678912D,Email,Excel,"Copiar pedido manual",40,2
+2026-11-21,pedro.gil@logisur.example,X1234567L,WhatsApp,Odoo,"Albaran duplicado por re-key",65,4
+2026-11-22,sofia.martin@clinica.example,78901234X,Excel,SAP,"Retraso validacion factura",120,1
+2026-11-23,jorge.diaz@distrib.example,B28015865,CRM,Holded,"Cuello de botella cierre mes",90,3

@@ -1,0 +1,102 @@
+name: Nexus Command CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Ruff + Pytest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system deps for WeasyPrint
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info
+      - name: Install backend + dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install "pytest>=8.3.0,<9.0.0" "pytest-asyncio>=0.25.0,<1.0.0" "aiosqlite>=0.20.0,<1.0.0" "ruff>=0.9.0,<1.0.0"
+      - name: Ruff lint check
+        run: ruff check app tests
+      - name: Pytest suite
+        env:
+          APP_ENV: test
+          PRIVACY_MODE: hybrid_pii_redacted
+        run: pytest -v
+
+  frontend:
+    name: Frontend (Typecheck + ESLint + Vitest + Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: ESLint
+        run: npm run lint
+      - name: Vitest unit & regression tests
+        run: npm run test
+      - name: Production Vite build
+        run: npm run build
+
+  n8n-workflows:
+    name: n8n Workflows Security & JSON Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate workflow JSON invariants
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          wf_dir = Path("infra/n8n/workflows")
+          files = sorted(wf_dir.glob("*.json"))
+          assert len(files) >= 7, f"Expected >=7 workflows (WF-A1..WF-G1), got {len(files)}"
+
+          for p in files:
+              data = json.loads(p.read_text(encoding="utf-8"))
+              assert data.get("active") is False, f"{p.name} MUST have active=false"
+              text = p.read_text(encoding="utf-8")
+              assert "lmChatGoogleGemini" not in text, f"{p.name} bypasses SafeGeminiClient!"
+              assert "n8n_api_key" not in text, f"{p.name} leaks n8n_api_key into execution data!"
+              webhooks = [node for node in data["nodes"] if node["type"] == "n8n-nodes-base.webhook"]
+              if p.name == "WF-D1_ai_agent_concierge.json":
+                  assert len(webhooks) == 1, f"{p.name} must have one signed webhook"
+                  guard = next(node for node in data["nodes"] if node["id"] == "d1-normalize-auth")
+                  guard_code = guard["parameters"]["jsCode"]
+                  targets = data["connections"][webhooks[0]["name"]]["main"]
+                  assert targets == [[{"node": guard["name"], "type": "main", "index": 0}]], (
+                      f"{p.name} webhook must route through its signature guard"
+                  )
+                  assert guard.get("onError", "stopWorkflow") == "stopWorkflow" and not guard.get("continueOnFail")
+                  assert all(check in guard_code for check in (
+                      "x-nexus-signature", "createHmac('sha256'", "crypto.timingSafeEqual(", "throw new Error(",
+                  )), f"{p.name} must reject invalid HMAC-SHA256 signatures using constant-time verification"
+              elif webhooks:
+                  assert "timingSafeEqualStr" in text and "fail-closed" in text, (
+                      f"{p.name} webhook must enforce fail-closed constant-time auth"
+                  )
+          print(f"Verified {len(files)} n8n workflows cleanly.")
+          PY

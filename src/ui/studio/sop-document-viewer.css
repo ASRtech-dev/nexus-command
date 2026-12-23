@@ -1,0 +1,330 @@
+/* ============================================================
+ * Nexus Command — Collapsible Controlled SOP & Inline A4 Sheet
+ * ============================================================ */
+
+.sop-accordion {
+    padding: 0;
+    overflow: hidden;
+}
+
+.sop-accordion__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    transition: background-color 0.15s ease;
+}
+
+.sop-accordion__bar--open {
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: rgba(56, 189, 248, 0.04);
+}
+
+.sop-accordion__toggle {
+    flex: 1 1 260px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sop-accordion__toggle:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 4px;
+    border-radius: 8px;
+}
+
+.sop-accordion__icon-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.2) 0%, rgba(29, 78, 216, 0.26) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.36);
+    color: #7dd3fc;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(2, 16, 36, 0.35);
+}
+
+.sop-accordion__icon-box--dossier {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.24) 0%, rgba(14, 165, 233, 0.2) 100%);
+    border-color: rgba(165, 180, 252, 0.42);
+    color: #c7d2fe;
+}
+
+.sop-sheet__banner--dossier {
+    background: linear-gradient(135deg, #131c42 0%, #0b1f3a 100%);
+}
+
+.sop-sheet__accent--dossier {
+    background: linear-gradient(90deg, #6366f1 0%, #38bdf8 55%, #10b981 100%);
+}
+
+.sop-accordion__heading-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.sop-accordion__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sop-accordion__title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.sop-accordion__subtitle {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sop-accordion__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.sop-accordion__right .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.sop-accordion__chevron {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sop-accordion__chevron:hover {
+    border-color: var(--color-border-hover);
+    color: var(--color-text-primary);
+}
+
+.sop-accordion__chevron--open svg {
+    transform: rotate(180deg);
+}
+
+.sop-accordion__chevron svg {
+    transition: transform 0.18s ease;
+}
+
+.sop-accordion__body {
+    padding: 18px;
+}
+
+.sop-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.sop-status-pill--approved {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+}
+
+.sop-status-pill--draft {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    color: #fde68a;
+}
+
+.sop-status-pill--outdated {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(248, 113, 113, 0.42);
+    color: #fecaca;
+}
+
+.sop-card__actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.sop-card__actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.sop-card__actions-group .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+
+/* ---- Controlled SOP Distribution & Adoption (WF-K1 -> CB-6) ---- */
+
+.sop-dist-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(52, 211, 153, 0.32);
+    background: var(--color-bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.sop-dist-box__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sop-dist-meter {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.sop-dist-meter__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    color: var(--color-text-secondary);
+}
+
+.sop-dist-meter__track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+}
+
+.sop-dist-meter__fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--color-success);
+    transition: width 0.25s ease;
+}
+
+.sop-dist-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sop-dist-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sop-dist-custom-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1.5fr 1fr auto;
+    gap: 6px;
+    align-items: center;
+}
+
+.sop-dist-custom-row .form-input {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 12px;
+}
+
+.sop-dist-send-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sop-dist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.sop-dist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-subtle);
+}
+
+@media (max-width: 780px) {
+    .sop-dist-custom-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* SOP basis: current (As-Is) vs target (To-Be) */
+.sop-basis-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 0.66rem;
+    font-weight: 700;
+}
+
+.sop-basis-pill--current {
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    color: #7dd3fc;
+}
+
+.sop-basis-pill--target {
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.38);
+    color: #c4b5fd;
+}

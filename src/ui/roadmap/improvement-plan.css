@@ -1,0 +1,730 @@
+/* ============================================================
+ * Nexus Command — Improvement Plan (Programs, Processes, Teams & Timeline)
+ * Unified Deep Ocean editorial design matching Dashboard & Studio
+ * ============================================================ */
+
+.plan-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* ---- Clean Top Header ---- */
+
+.plan-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.plan-header__title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.plan-header__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.plan-header__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.plan-btn-content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+/* ---- Program Hero & 4 KPI Strip ---- */
+
+.plan-hero {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 3px solid rgba(56, 189, 248, 0.72);
+}
+
+.plan-hero__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.plan-hero__identity {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 320px;
+}
+
+.plan-hero__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.plan-hero__title {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--color-text-primary);
+    line-height: 1.25;
+}
+
+.plan-hero__desc {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+    max-width: 90ch;
+}
+
+.plan-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+}
+
+.plan-hero__meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.plan-hero__meta-item strong {
+    color: var(--color-text-primary);
+}
+
+.plan-hero__controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.plan-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.plan-kpi {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    border-top: 2px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.plan-kpi--sky { border-top-color: rgba(56, 189, 248, 0.7); }
+.plan-kpi--emerald { border-top-color: rgba(52, 211, 153, 0.7); }
+.plan-kpi--indigo { border-top-color: rgba(129, 140, 248, 0.7); }
+.plan-kpi--amber { border-top-color: rgba(251, 191, 36, 0.72); }
+.plan-kpi--danger { border-top-color: rgba(248, 113, 113, 0.78); }
+
+.plan-kpi__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+}
+
+.plan-kpi__value {
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-primary);
+}
+
+.plan-kpi__sub {
+    font-size: 0.72rem;
+    color: var(--color-text-muted);
+    line-height: 1.35;
+}
+
+/* ---- Program Processes Synergy Section (Most Relevant First) ---- */
+
+.plan-section-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.plan-section-card--processes {
+    border-top: 3px solid rgba(56, 189, 248, 0.65);
+}
+
+.plan-section-card--timeline {
+    border-top: 3px solid rgba(52, 211, 153, 0.65);
+}
+
+.plan-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.plan-section-head__left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.plan-section-head__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.plan-section-head__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.plan-section-head__sub {
+    margin: 0;
+    font-size: 0.79rem;
+    color: var(--color-text-secondary);
+    line-height: 1.45;
+}
+
+.plan-section-head__actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Lifecycle Funnel Bar across Program Processes */
+
+.plan-funnel {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-primary);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.plan-funnel__step {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.plan-funnel__step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+}
+
+.plan-funnel__step-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    color: var(--color-text-primary);
+}
+
+.plan-funnel__bar {
+    height: 4px;
+    border-radius: 9999px;
+    background: rgba(148, 163, 184, 0.16);
+    overflow: hidden;
+}
+
+.plan-funnel__fill {
+    height: 100%;
+    border-radius: 9999px;
+    transition: width 0.25s ease;
+}
+
+/* Quick Department Link Strip (when 0 processes linked) */
+
+.plan-quick-link {
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    border: 1px dashed rgba(56, 189, 248, 0.38);
+    background: rgba(14, 165, 233, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plan-quick-link__text {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+}
+
+.plan-quick-link__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Process Scope Rows */
+
+.plan-process-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.plan-process-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    transition: border-color 0.14s ease;
+}
+
+.plan-process-row:hover {
+    border-color: var(--color-border-hover);
+}
+
+.plan-process-row--child {
+    margin-inline-start: 22px;
+    border-left: 3px solid rgba(251, 191, 36, 0.65);
+}
+
+.plan-process-row--approved {
+    border-left: 3px solid rgba(52, 211, 153, 0.72);
+}
+
+.plan-process-row--as-is {
+    border-left: 3px solid rgba(56, 189, 248, 0.62);
+}
+
+.plan-process-row__left {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 260px;
+}
+
+.plan-process-row__name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    line-height: 1.3;
+}
+
+.plan-process-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 3px;
+    font-size: 0.73rem;
+    color: var(--color-text-muted);
+}
+
+.plan-process-row__right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ---- Scenario / Conflict Solver Strip ---- */
+
+.plan-scenario-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(251, 191, 36, 0.42);
+    background: rgba(245, 158, 11, 0.08);
+    font-size: 0.8rem;
+    color: var(--color-text-primary);
+}
+
+.plan-solver-card {
+    padding: 14px 16px;
+    border: 1px solid rgba(129, 140, 248, 0.36);
+    background: rgba(99, 102, 241, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plan-solver-plan {
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-subtle);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* ---- Bottom 2-Tab Progressive Disclosure Bar (Teams & People | Dependencies) ---- */
+
+.plan-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plan-tools__bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.plan-tool-tab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-secondary);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.plan-tool-tab:hover {
+    border-color: var(--color-border-hover);
+}
+
+.plan-tool-tab--active {
+    border-color: rgba(56, 189, 248, 0.5);
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.plan-tool-tab__left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.plan-tool-tab__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+}
+
+.plan-tool-tab__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid transparent;
+}
+
+.plan-tool-tab__icon--sky {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.28);
+    color: #7dd3fc;
+}
+
+.plan-tool-tab__icon--indigo {
+    background: rgba(129, 140, 248, 0.14);
+    border-color: rgba(165, 180, 252, 0.3);
+    color: #c7d2fe;
+}
+
+.plan-tool-tab__title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.plan-tool-tab__meta {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.plan-tool-tab__chevron {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--color-border);
+    background: transparent;
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.plan-tool-tab__chevron svg {
+    transition: transform 0.16s ease;
+}
+
+.plan-tool-tab__chevron--open svg {
+    transform: rotate(180deg);
+}
+
+.plan-tool-panel {
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: var(--color-bg-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* ---- Teams & People Cards ---- */
+
+.plan-teams-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.plan-team-card {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plan-team-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.plan-team-card__name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.plan-team-card__area {
+    font-size: 0.74rem;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+}
+
+.plan-team-card__members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.plan-member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 5px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 0.74rem;
+    color: var(--color-text-primary);
+}
+
+.plan-member-chip__avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: var(--color-info-bg);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--color-accent-primary);
+    font-size: 0.64rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.plan-member-chip__role {
+    color: var(--color-text-muted);
+    font-size: 0.7rem;
+}
+
+.plan-member-chip__remove {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 0 2px;
+    display: inline-flex;
+    align-items: center;
+}
+
+.plan-member-chip__remove:hover {
+    color: var(--color-danger);
+}
+
+.plan-member-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-border-subtle);
+}
+
+.plan-member-form .form-input {
+    flex: 1 1 130px;
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 0.76rem;
+}
+
+.plan-contact-picks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    width: 100%;
+}
+
+/* ---- Wide Program / Team Modal Enhancements ---- */
+
+.plan-modal--wide {
+    width: min(740px, calc(100vw - 2rem));
+    max-width: none;
+}
+
+.plan-picker-box {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.plan-picker-depts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.plan-picker-list {
+    max-height: 210px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 4px;
+}
+
+.plan-picker-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.02);
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.plan-picker-item:hover {
+    background: var(--color-bg-hover);
+}
+
+.plan-picker-item--selected {
+    border-color: rgba(56, 189, 248, 0.36);
+    background: rgba(56, 189, 248, 0.08);
+}
+
+.plan-picker-item__left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.plan-picker-item__left--child {
+    padding-inline-start: 16px;
+}
+
+@media (max-width: 960px) {
+    .plan-kpi-grid,
+    .plan-funnel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plan-tools__bar,
+    .plan-teams-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 560px) {
+    .plan-kpi-grid,
+    .plan-funnel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

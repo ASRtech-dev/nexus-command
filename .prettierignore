@@ -1,0 +1,6 @@
+dist/
+node_modules/
+backend/
+package-lock.json
+docs/
+shared_intake/

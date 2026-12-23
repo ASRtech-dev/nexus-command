@@ -1,0 +1,490 @@
+/* ============================================================
+ * Nexus Command — Tab 3 (To-Be Design & SOP)
+ * Unified visual language matching Tabs 1 & 2
+ * ============================================================ */
+
+.tobe-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* ---- Linked To-Be Banner (when inspecting As-Is that already has a To-Be) ---- */
+
+.tobe-linked-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(52, 211, 153, 0.34);
+    background: rgba(16, 185, 129, 0.08);
+}
+
+.tobe-linked-banner__left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.tobe-linked-banner__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    color: #6ee7b7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.tobe-linked-banner__text {
+    font-size: 0.84rem;
+    color: var(--color-text-secondary);
+    line-height: 1.4;
+}
+
+.tobe-linked-banner__text strong {
+    color: var(--color-text-primary);
+}
+
+/* ---- Before vs. After Impact Diff Banner ---- */
+
+.tobe-diff-banner {
+    padding: 16px 18px;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    border-top: 3px solid rgba(52, 211, 153, 0.72);
+    background: rgba(16, 185, 129, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.tobe-diff-banner__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.tobe-diff-banner__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #6ee7b7;
+}
+
+.tobe-diff-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tobe-diff-metric {
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.tobe-diff-metric__val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- 2-Column Step Grid (Simulate/Optimize + Design New from Scratch) ---- */
+
+.tobe-steps-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: stretch;
+}
+
+.tobe-steps-grid > .discovery-step-card {
+    height: 100%;
+}
+
+.tobe-action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tobe-action-option {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tobe-action-option__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.tobe-action-option__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.tobe-action-option__desc {
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--color-text-secondary);
+}
+
+/* ---- Co-Designer Simulation Preview Box ---- */
+
+.tobe-sim-preview {
+    padding: 14px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-tertiary);
+    border: 1px solid rgba(129, 140, 248, 0.36);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.tobe-sim-preview__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tobe-sim-preview__badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.tobe-sim-preview__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.tobe-sim-stat {
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    background: rgba(4, 15, 28, 0.6);
+    border: 1px solid var(--color-border-subtle);
+}
+
+.tobe-sim-stat__val {
+    font-size: 0.98rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+}
+
+/* ---- Design From Scratch Form ---- */
+
+.tobe-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+}
+
+.tobe-form__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: 10px;
+}
+
+.tobe-form__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.tobe-form__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+/* ---- Step 3 Workspace Container (Workbench + SOP + Map) ---- */
+
+.tobe-workspace-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+/* ---- Secondary Creation Disclosure (when already editing a To-Be) ---- */
+
+.tobe-more-drawer {
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--color-border);
+    background: rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+}
+
+.tobe-more-drawer__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+}
+
+.tobe-more-drawer__summary::-webkit-details-marker {
+    display: none;
+}
+
+.tobe-more-drawer__summary:hover {
+    color: var(--color-text-primary);
+    background: rgba(56, 189, 248, 0.04);
+}
+
+.tobe-more-drawer__summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tobe-more-drawer__body {
+    padding: 0 16px 16px;
+}
+
+/* ---- 1-Click Map Scope Switcher (To-Be vs. Baseline As-Is) ---- */
+
+.tobe-map-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.tobe-map-baseline-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 9px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: rgba(14, 165, 233, 0.08);
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.tobe-map-baseline-strip strong {
+    color: var(--color-text-primary);
+}
+
+.tobe-map-baseline-strip__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---- Compiler / Export Output Box inside Bottom Utility Bar ---- */
+
+.tobe-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.tobe-export-output {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.tobe-export-output__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tobe-export-pre {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(4, 15, 28, 0.85);
+    border: 1px solid var(--color-border-subtle);
+    font-size: 0.74rem;
+    font-family: ui-monospace, 'Cascadia Code', 'Fira Code', monospace;
+    color: var(--color-text-secondary);
+    max-height: 340px;
+    overflow: auto;
+}
+
+@media (max-width: 1020px) {
+    .tobe-steps-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tobe-diff-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .tobe-form__row,
+    .tobe-diff-metrics,
+    .tobe-sim-preview__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Tab 3 reorganisation: approval after the work, extra map views on demand */
+.tobe-approval-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    border-left: 3px solid #6366f1;
+}
+.tobe-approval-bar__ok {
+    color: #6ee7b7;
+    font-weight: 600;
+}
+.tobe-more-views {
+    margin-top: 4px;
+}
+.tobe-more-views__summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    border: 1px dashed var(--color-border);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: var(--color-text-secondary, #cbd5e1);
+}
+.tobe-more-views__summary:hover {
+    border-color: #818cf8;
+    color: var(--color-text-primary, #f8fafc);
+}
+.tobe-more-views[open] > .tobe-more-views__summary {
+    margin-bottom: 12px;
+}
+
+/* To-Be map editor */
+.tobe-canvas--full {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    padding: 14px 18px;
+    background: var(--color-bg-primary, #070b14);
+    overflow: auto;
+}
+.tobe-canvas-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.tobe-canvas-metrics__item {
+    font-size: 11.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: rgba(148, 163, 184, 0.06);
+    white-space: nowrap;
+}
+.tobe-canvas-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+.tobe-canvas-toolbar__sep {
+    width: 1px;
+    height: 20px;
+    background: var(--color-border);
+    margin: 0 2px;
+}
+.tobe-canvas-toolbar__search {
+    width: 180px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+}
+.tobe-canvas-bulk {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    border: 1px solid #818cf8;
+    border-radius: 8px;
+    background: rgba(99, 102, 241, 0.08);
+    font-size: 11.5px;
+}
+.tobe-canvas-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 6px;
+    font-size: 10.5px;
+    color: var(--color-text-secondary, #94a3b8);
+}
+.tobe-canvas-legend i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.tobe-governance-selection {
+    display: grid;
+    gap: var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: var(--space-sm) var(--space-md);
+    min-inline-size: 0;
+}
+
+.tobe-governance-selection__option {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-sm);
+}

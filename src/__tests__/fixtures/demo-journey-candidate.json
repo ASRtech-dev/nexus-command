@@ -1,0 +1,74 @@
+{
+  "avg_process_time_min": 35.0,
+  "avg_wait_time_min": 480.0,
+  "department": "Operations",
+  "error_rate_pct": 12.0,
+  "graph_edges": [
+    {
+      "edge_type": "data_flow",
+      "source": "disc_intake",
+      "target": "disc_manual_entry"
+    },
+    {
+      "edge_type": "async_event",
+      "source": "disc_manual_entry",
+      "target": "disc_rework_check"
+    },
+    {
+      "edge_type": "sync_call",
+      "source": "disc_rework_check",
+      "target": "disc_validation"
+    },
+    {
+      "edge_type": "data_flow",
+      "source": "disc_validation",
+      "target": "disc_close"
+    }
+  ],
+  "graph_nodes": [
+    {
+      "duration_min": 6.3,
+      "id": "disc_intake",
+      "name": "Capture & Triage (Email / Intake)",
+      "role_lane": "Customer / Intake",
+      "type": "external",
+      "wait_min": 120.0
+    },
+    {
+      "critical": true,
+      "duration_min": 14.7,
+      "id": "disc_manual_entry",
+      "name": "Manual Re-key & Consolidation (Excel)",
+      "role_lane": "Operations",
+      "type": "frontend",
+      "wait_min": 192.0
+    },
+    {
+      "duration_min": 6.3,
+      "id": "disc_rework_check",
+      "name": "Exception & Duplicate Fix (Excel → ERP)",
+      "role_lane": "Operations QA",
+      "type": "queue",
+      "wait_min": 96.0
+    },
+    {
+      "duration_min": 4.9,
+      "id": "disc_validation",
+      "name": "Approval & Compliance Check (ERP)",
+      "role_lane": "Finance / Management",
+      "type": "service",
+      "wait_min": 72.0
+    },
+    {
+      "duration_min": 2.8,
+      "id": "disc_close",
+      "name": "ERP Posting & Confirmation (ERP)",
+      "role_lane": "Administration",
+      "type": "database",
+      "wait_min": 5.0
+    }
+  ],
+  "hourly_rate": 32.0,
+  "name": "Discovered As-Is Process (entrevista-discovery-demo)",
+  "volume_per_month": 320
+}

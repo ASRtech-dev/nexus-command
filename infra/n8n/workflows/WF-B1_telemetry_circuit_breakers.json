@@ -1,0 +1,245 @@
+{
+  "name": "WF-B1 — Telemetry & 7 Circuit Breakers Feeder (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "b1-schedule",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 180],
+      "parameters": {
+        "rule": {
+          "interval": [{"field": "minutes", "minutesInterval": 15}]
+        }
+      }
+    },
+    {
+      "id": "b1-error-trigger",
+      "name": "Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [220, 360],
+      "parameters": {}
+    },
+    {
+      "id": "b1-health",
+      "name": "Check FastAPI Health",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 180],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "GET",
+        "url": "http://backend:8000/api/v1/health",
+        "options": {
+          "timeout": 8000
+        }
+      }
+    },
+    {
+      "id": "b1-push-telemetry",
+      "name": "Push Heartbeat Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 240],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: String($json.workflow?.name || $json.workflow?.id || 'WF-B1').slice(0, 120), source: 'n8n', event_type: ($json.execution || $json.error) ? 'execution_error' : 'heartbeat', status: ($json.execution || $json.error) ? 'error' : ($json.status || 'ok'), latency_ms: $json.checks?.database?.latency_ms || 10, payload: { privacy_mode: $json.privacy_mode || 'hybrid_pii_redacted', failed_node: $json.execution?.lastNodeExecuted || null, error_message: String($json.execution?.error?.message || $json.error?.message || '').slice(0, 300) || null } }) }}"
+      }
+    },
+    {
+      "id": "b1-cooldown",
+      "name": "Alert Cooldown & Severity Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 240],
+      "parameters": {
+        "jsCode": "function scrubPii(s) {\n  return String(s || '').replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}/g, '[EMAIL]').replace(/\\b[A-Z]{2}\\d{2}[A-Z0-9\\s-]{11,30}\\b/gi, '[IBAN]').replace(/Bearer\\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]').replace(/\\b\\d{8,19}\\b/g, '[ID]').slice(0, 200);\n}\nconst item = $input.first()?.json || {};\nlet healthNode = {};\ntry {\n  healthNode = $('Check FastAPI Health').first()?.json || {};\n} catch (_e) {\n  healthNode = {};\n}\nconst backendDown = Boolean(healthNode.error || item.error || (!item.recorded && !item.event_id));\nconst activeCount = backendDown ? Math.max(1, Number(item.active_breakers_count || 0)) : Number(item.active_breakers_count || 0);\nconst overallStatus = backendDown ? 'halted' : String(item.overall_status || 'healthy').toLowerCase();\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst cooldownMs = 60 * 60 * 1000;\nconst fingerprint = backendDown ? 'backend_down:halted' : `${overallStatus}:${activeCount}`;\nconst lastSentAt = Number(staticData.lastAlertAt || 0);\nconst lastFp = String(staticData.lastFingerprint || '');\nconst escalated = (backendDown || activeCount > 0) && (fingerprint !== lastFp || (now - lastSentAt) >= cooldownMs);\nif (escalated) {\n  staticData.lastAlertAt = now;\n  staticData.lastFingerprint = fingerprint;\n} else if (!backendDown && activeCount === 0) {\n  staticData.lastFingerprint = 'healthy:0';\n}\nconst severity = (backendDown || overallStatus === 'halted' || overallStatus === 'critical') ? 'critical' : 'warning';\nconst externalUrl = String($env.WAR_ROOM_WEBHOOK_URL || '').trim();\nconst chatId = String($env.TELEGRAM_CHAT_ID || '').trim();\nconst safeErr = scrubPii(healthNode.error?.message || item.error?.message || 'unreachable');\nconst outageMsg = `[NEXUS CRITICAL] FastAPI backend health check FAILED (${safeErr}). Direct watchdog alert from WF-B1.`;\nconst directBody = chatId ? { chat_id: chatId, text: outageMsg, content: outageMsg } : { text: outageMsg, content: outageMsg };\nreturn [{ json: { should_escalate: escalated, backend_down: backendDown, active_breakers_count: activeCount, overall_status: overallStatus, severity, external_url: externalUrl, direct_body: directBody } }];"
+      }
+    },
+    {
+      "id": "b1-if-breaker",
+      "name": "Should Escalate Now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1260, 240],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-should-escalate",
+              "leftValue": "={{ $json.should_escalate }}",
+              "rightValue": true,
+              "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "b1-if-backend-down",
+      "name": "Backend Down? (Direct Alert Bypass)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1500, 180],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-backend-down",
+              "leftValue": "={{ $json.backend_down }}",
+              "rightValue": true,
+              "operator": {"type": "boolean", "operation": "true", "singleValue": true}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "b1-if-ext-url",
+      "name": "WAR_ROOM_WEBHOOK_URL Set?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1740, 80],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-b1-ext-url",
+              "leftValue": "={{ $json.external_url }}",
+              "rightValue": "",
+              "operator": {"type": "string", "operation": "notEmpty"}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "b1-direct-outage-alert",
+      "name": "Send Direct Outage Alert (Backend Down)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1980, 60],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.external_url }}",
+        "options": {
+          "timeout": 8000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.direct_body) }}"
+      }
+    },
+    {
+      "id": "b1-escalate",
+      "name": "Trigger War-Room Dispatcher",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 280],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/war-room/dispatch",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Circuit Breaker Alert', severity: $json.severity || 'warning', message: `Active breakers detected: ${$json.active_breakers_count} (${$json.overall_status})`, channel: 'telegram' }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [[{"node": "Check FastAPI Health", "type": "main", "index": 0}]]
+    },
+    "Workflow Error Trigger": {
+      "main": [[{"node": "Push Heartbeat Telemetry", "type": "main", "index": 0}]]
+    },
+    "Check FastAPI Health": {
+      "main": [[{"node": "Push Heartbeat Telemetry", "type": "main", "index": 0}]]
+    },
+    "Push Heartbeat Telemetry": {
+      "main": [[{"node": "Alert Cooldown & Severity Gate", "type": "main", "index": 0}]]
+    },
+    "Alert Cooldown & Severity Gate": {
+      "main": [[{"node": "Should Escalate Now?", "type": "main", "index": 0}]]
+    },
+    "Should Escalate Now?": {
+      "main": [[{"node": "Backend Down? (Direct Alert Bypass)", "type": "main", "index": 0}], []]
+    },
+    "Backend Down? (Direct Alert Bypass)": {
+      "main": [
+        [{"node": "WAR_ROOM_WEBHOOK_URL Set?", "type": "main", "index": 0}],
+        [{"node": "Trigger War-Room Dispatcher", "type": "main", "index": 0}]
+      ]
+    },
+    "WAR_ROOM_WEBHOOK_URL Set?": {
+      "main": [
+        [{"node": "Send Direct Outage Alert (Backend Down)", "type": "main", "index": 0}],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,341 @@
+/* ============================================================
+ * Nexus Command — Process Track / Stage Badges & Info Popovers
+ * Subtle Deep Ocean color accents for As-Is vs. To-Be clarity
+ * ============================================================ */
+
+.process-badge-pair {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    vertical-align: middle;
+}
+
+.process-track-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.25;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.process-track-pill--as-is {
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    color: #7dd3fc;
+}
+
+.process-track-pill--undocumented {
+    background: rgba(148, 163, 184, 0.1);
+    border: 1px dashed rgba(148, 163, 184, 0.45);
+    color: #94a3b8;
+}
+
+.process-change-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 7px;
+    border-radius: 9999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: #6ee7b7;
+    border: 1px dashed rgba(52, 211, 153, 0.55);
+}
+
+.process-evidence-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 9999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--color-text-muted, #94a3b8);
+    border: 1px solid var(--color-border-subtle, rgba(148, 163, 184, 0.3));
+}
+
+.process-track-pill--to-be {
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(167, 139, 250, 0.38);
+    color: #c4b5fd;
+}
+
+.process-stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.process-stage-pill__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+.process-stage-pill--neutral {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #cbd5e1;
+}
+
+.process-stage-pill--discovery {
+    background: rgba(56, 189, 248, 0.1);
+    border-color: rgba(56, 189, 248, 0.28);
+    color: #7dd3fc;
+}
+
+.process-stage-pill--as-is {
+    background: rgba(14, 165, 233, 0.13);
+    border-color: rgba(14, 165, 233, 0.34);
+    color: #bae6fd;
+}
+
+.process-stage-pill--analyzing {
+    background: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.34);
+    color: #bfdbfe;
+}
+
+.process-stage-pill--analysed {
+    background: rgba(129, 140, 248, 0.15);
+    border-color: rgba(129, 140, 248, 0.38);
+    color: #c7d2fe;
+}
+
+.process-stage-pill--to-be-draft {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(251, 191, 36, 0.38);
+    color: #fde68a;
+}
+
+.process-stage-pill--to-be-approved {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+}
+
+.process-stage-pill--automated {
+    background: rgba(20, 184, 166, 0.15);
+    border-color: rgba(45, 212, 191, 0.42);
+    color: #99f6e4;
+}
+
+/* ---- Micro Info Popover ---- */
+
+.info-popover {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+.info-popover__trigger {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border-radius: 9999px;
+    border: 1px solid rgba(140, 203, 233, 0.28);
+    background: rgba(140, 203, 233, 0.08);
+    color: var(--color-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    flex-shrink: 0;
+}
+
+.info-popover__trigger:hover,
+.info-popover__trigger--open {
+    border-color: var(--color-accent-primary);
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--color-accent-primary);
+}
+
+.info-popover__trigger:focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+}
+
+.info-popover__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    width: min(300px, calc(100vw - 32px));
+    padding: 12px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(140, 203, 233, 0.28);
+    background: #06213b;
+    box-shadow: 0 16px 40px rgba(0, 8, 20, 0.72);
+    color: var(--color-text-primary);
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    z-index: 55;
+}
+
+.info-popover__panel--start {
+    left: 0;
+}
+
+.info-popover__panel--end {
+    right: 0;
+}
+
+.info-popover__panel--wide {
+    width: min(380px, calc(100vw - 32px));
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.info-popover__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.info-popover__title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.info-popover__close {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.info-popover__close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--color-text-primary);
+}
+
+.info-popover__body {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.48;
+    color: var(--color-text-secondary);
+}
+
+.info-popover__list {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid rgba(140, 203, 233, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.info-popover__item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.info-popover__item-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-popover__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.info-popover__tag {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(140, 203, 233, 0.12);
+    color: var(--color-accent-primary);
+    font-size: 0.625rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.info-popover__item-label {
+    font-size: 0.73rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.info-popover__item-desc {
+    margin: 0;
+    padding-left: 13px;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: var(--color-text-muted);
+}
+
+/* Usage: the single answer to "is this the process we work with today?" */
+.process-usage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.process-usage-pill__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: #052e16;
+}
+
+.process-usage-pill--in_use {
+    background: #34d399;
+    color: #052e16;
+}
+
+.process-usage-pill--replaced {
+    background: transparent;
+    color: #94a3b8;
+    border-color: rgba(148, 163, 184, 0.45);
+    text-decoration: line-through;
+}
+
+.process-usage-pill--proposal {
+    background: transparent;
+    color: #c4b5fd;
+    border: 1px dashed rgba(167, 139, 250, 0.6);
+}
+
+.process-usage-pill--approved_not_live {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.5);
+}

@@ -1,0 +1,17 @@
+{
+  "event": "process_bottleneck_snapshot",
+  "client_contact": {
+    "name": "Elena Navarro",
+    "email": "elena.navarro@distribucionesnorte.example",
+    "phone": "+34 655 112 233",
+    "iban": "ES79 2100 0813 6101 2345 6789"
+  },
+  "process": "Conciliacion Bancaria y Facturas",
+  "systems": ["Odoo", "Excel", "Email"],
+  "metrics": {
+    "orders_per_month": 240,
+    "avg_manual_minutes": 30,
+    "avg_wait_hours": 3,
+    "pain_points": ["copiar y pegar manual", "errores de conciliacion", "retrabajo"]
+  }
+}

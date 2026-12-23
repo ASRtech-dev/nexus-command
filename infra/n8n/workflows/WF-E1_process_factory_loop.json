@@ -1,0 +1,106 @@
+{
+  "name": "WF-E1 — Process Factory Loop (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "e1-webhook",
+      "name": "Nexus Factory Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "nexus-factory-v1",
+      "position": [220, 220],
+      "parameters": {
+        "path": "nexus-factory",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "e1-verify",
+      "name": "Verify Secret & Extract Process",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 220],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction timingSafeEqualStr(a, b) {\n  if (!a || !b || a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\nconst raw = $input.first().json || {};\nconst expected = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst headers = raw.headers || {};\nconst provided = String(headers['x-nexus-webhook-secret'] || headers['X-Nexus-Webhook-Secret'] || '').trim();\nconst sigHeader = String(headers['x-nexus-signature'] || headers['X-Nexus-Signature'] || '').trim();\nconst b = raw.body || raw;\nif (!expected || expected.startsWith('CHANGE_ME_')) {\n  throw new Error('Unauthorized: NEXUS_WEBHOOK_SECRET not configured (fail-closed)');\n}\nlet hmacValid = false;\nif (sigHeader) {\n  const cleanSig = sigHeader.startsWith('sha256=') ? sigHeader.slice(7) : sigHeader;\n  const computed = crypto.createHmac('sha256', expected).update(JSON.stringify(b)).digest('hex');\n  hmacValid = timingSafeEqualStr(cleanSig, computed);\n  if (!hmacValid) {\n    throw new Error('Unauthorized: invalid X-Nexus-Signature HMAC (fail-closed)');\n  }\n}\nif (!hmacValid && !timingSafeEqualStr(provided, expected)) {\n  throw new Error('Unauthorized: missing or invalid NEXUS_WEBHOOK_SECRET / HMAC (fail-closed)');\n}\nconst process_id = String(b.process_id || '').trim();\nif (!process_id) {\n  throw new Error('Missing process_id');\n}\nconst expected_revision = Number(b.expected_revision);\nif (!Number.isSafeInteger(expected_revision) || expected_revision < 1) throw new Error('Invalid expected_revision');\nreturn [{ json: { process_id, expected_revision } }];"
+      }
+    },
+    {
+      "id": "e1-compile-export",
+      "name": "Compile & Deploy To-Be Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "=http://backend:8000/api/v1/processes/{{ $json.process_id }}/export/n8n",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {"fullResponse": true, "neverError": true}
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ deploy_to_local_n8n: true, expected_revision: $json.expected_revision }) }}"
+      }
+    },
+    {
+      "id": "e1-telemetry",
+      "name": "Report Factory Deployment",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1040, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-E1', event_type: $json.body?.deployment?.deployed ? 'execution_ok' : 'execution_error', status: $json.body?.deployment?.deployed ? 'ok' : 'error', payload: { deployed: Boolean($json.body?.deployment?.deployed), process_id: $('Verify Secret & Extract Process').first().json.process_id, graph_revision: $('Verify Secret & Extract Process').first().json.expected_revision, http_status: $json.statusCode || null, reason: String($json.body?.deployment?.reason || $json.body?.detail || $json.error?.message || '') } }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Nexus Factory Webhook": {
+      "main": [[{"node": "Verify Secret & Extract Process", "type": "main", "index": 0}]]
+    },
+    "Verify Secret & Extract Process": {
+      "main": [[{"node": "Compile & Deploy To-Be Draft", "type": "main", "index": 0}]]
+    },
+    "Compile & Deploy To-Be Draft": {
+      "main": [[{"node": "Report Factory Deployment", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

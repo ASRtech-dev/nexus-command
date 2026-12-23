@@ -1,0 +1,9 @@
+Discovery interview with Alex Reed, Order Desk Lead at Northline Industrial Supply.
+
+We receive about 320 orders per month by email as PDF purchase orders. The customer service team checks for a duplicate and copies the customer, order number, product codes, and quantities into the ERP.
+
+Data entry takes 25 minutes per order and review takes another 10 minutes. An order waits 1 day for approval when a product code is missing or a price disagrees with the quote. Duplicate orders and typing errors cause rework and delay order confirmation.
+
+The order desk checks the original PDF and resolves missing values. Maya Chen, Operations Manager, reviews exceptions and approves the corrected order. The order desk releases the order to the warehouse only after approval.
+
+For the pilot, we want AI to extract fields from the PDF and flag uncertain matches. A person must still review exceptions and approve any ERP write. Jordan Shaw, General Manager, signs off on the pilot.

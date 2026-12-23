@@ -1,0 +1,169 @@
+{
+  "name": "WF-D1 — PII-Safe AI Agent Concierge (SafeGeminiClient Firewall + Scoped Tools)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "d1-webhook-trigger",
+      "name": "Nexus App Agent Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "nexus-ai-agent-v1",
+      "position": [
+        160,
+        240
+      ],
+      "parameters": {
+        "path": "nexus-ai-agent",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "d1-normalize-auth",
+      "name": "0. Verify Secret & Enforce Tenant Scope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst request = $input.first().json;\nconst secret = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst header = String(request.headers?.['x-nexus-signature'] || '');\nif (!secret || secret.startsWith('CHANGE_ME_') || !/^sha256=[a-f0-9]{64}$/.test(header)) {\n  throw new Error('A signed Nexus request is required.');\n}\nconst serialized = JSON.stringify(request.body);\nconst digest = crypto.createHmac('sha256', secret).update(serialized).digest('hex');\nif (!crypto.timingSafeEqual(Buffer.from(header.slice(7)), Buffer.from(digest))) {\n  throw new Error('The Nexus signature is invalid.');\n}\nconst { query, client_id, user_id, process_id } = request.body;\nif (!client_id || !user_id || typeof query !== 'string' || query.trim().length < 2) {\n  throw new Error('A company and authenticated user are required.');\n}\nreturn [{ json: { client_id, body: serialized, signature: header } }];"
+      }
+    },
+    {
+      "id": "d1-safe-agent-chat",
+      "name": "2. Execute PII-Safe Agent Gateway (SafeGeminiClient)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1180,
+        180
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/privacy/copilot-relay",
+        "options": {
+          "timeout": 28000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            },
+            {
+              "name": "X-Nexus-Signature",
+              "value": "={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}"
+      }
+    },
+    {
+      "id": "d1-telemetry",
+      "name": "3. Log Agent Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        180
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ client_id: $('0. Verify Secret & Enforce Tenant Scope').first().json.client_id, workflow_id: 'WF-D1', event_type: $json.answer_markdown ? 'execution_ok' : 'execution_error', status: $json.answer_markdown ? 'ok' : 'error', payload: {} }) }}"
+      }
+    },
+    {
+      "id": "d1-return-output",
+      "name": "4. Return Safe Agent Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        180
+      ],
+      "parameters": {
+        "jsCode": "const result = $('2. Execute PII-Safe Agent Gateway (SafeGeminiClient)').first().json;\nreturn [{ json: result.answer_markdown ? { copilot: result } : { unavailable: true } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Nexus App Agent Webhook": {
+      "main": [
+        [
+          {
+            "node": "0. Verify Secret & Enforce Tenant Scope",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "0. Verify Secret & Enforce Tenant Scope": {
+      "main": [
+        [
+          {
+            "node": "2. Execute PII-Safe Agent Gateway (SafeGeminiClient)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "2. Execute PII-Safe Agent Gateway (SafeGeminiClient)": {
+      "main": [
+        [
+          {
+            "node": "3. Log Agent Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "3. Log Agent Telemetry": {
+      "main": [
+        [
+          {
+            "node": "4. Return Safe Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  }
+}

@@ -1,0 +1,23 @@
+TRANSCRIPCIÓN DE ENTREVISTA DE DESCUBRIMIENTO — SOLERPACK DISTRIBUCIÓN S.L.
+Fecha: 01/12/2026 | Duración: 22 minutos
+Participantes:
+- Roberto Soler (Director General, roberto.soler@solerpack-demo.example, Tel: +34 611 223 344, DNI: 48.123.456-K)
+- Elena Martínez (Jefa de Administración, elena.martinez@solerpack-demo.example, Tel: +34 622 334 455)
+- Marcos Vidal (Encargado de Almacén, marcos.vidal@solerpack-demo.example)
+Datos fiscales de referencia mencionados: CIF B-96012345 | Cuenta cobros: ES91 2100 0418 4502 0005 1332
+
+[00:01:10] Roberto Soler:
+El manual oficial dice que un pedido tarda 15 minutos, pero la realidad es otra. Movemos unos 420 pedidos al mes de restaurantes y hoteles, y los viernes es un caos total. Queremos automatizar todo lo que tenga sentido pero sin gastar una fortuna: nuestro techo de inversión son 3.500 o 4.000 euros máximo, usando Holded y herramientas locales o económicas, y sin subir datos de clientes ni nuestra lista TarifaVIP2026 a ChatGPT.
+
+[00:05:40] Elena Martínez:
+El primer problema es cómo entran los pedidos: la mitad llegan por Email en PDF o texto libre y un 40% directamente por WhatsApp sin códigos SKU ("mándame 10 cajas de las servilletas grandes de siempre"). Yo tardo unos 12 minutos por pedido solo en descifrar qué quieren y copiarlo a mano en Holded.
+Además, por costumbre heredada, después de meter el pedido en Holded tengo que copiar una fila en un archivo llamado Excel_Historico_2022.xlsx en Google Drive y guardar una copia del PDF en tres subcarpetas. Son 7 minutos por pedido y nadie abre ese Excel desde hace dos años.
+
+[00:11:25] Marcos Vidal:
+El verdadero cuello de botella está en la comprobación de stock y precios. Como el stock de Holded no siempre cuadra con las roturas del día, Elena me pasa cada pedido por WhatsApp o papel para que yo confirme si hay cajas suficientes. Como estoy descargando camiones, tardo entre 2 y 3 horas en contestarle. Y si el pedido pasa de 1.500 euros, además se queda parado esperando a que Roberto apruebe el límite de crédito.
+
+[00:16:50] Elena Martínez:
+Por culpa de copiar referencias a mano y no validar precios antes, alrededor de un 14% de los pedidos vuelven atrás con errores de SKU, descuentos mal aplicados o falta de stock. Cada pedido con error nos cuesta 35 minutos extra de retrabajo y llamadas de disculpa.
+
+[00:19:30] Roberto Soler:
+Eso sí: las llamadas de negociación de descuentos especiales con nuestros hoteles ClienteEstrella quiero que las siga llevando una persona, nunca un bot automático. Todo lo demás —captura, validación de stock en Holded, control de errores y avisos de retraso— automatizadlo al máximo a bajo coste.

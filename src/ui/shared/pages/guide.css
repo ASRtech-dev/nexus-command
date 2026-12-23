@@ -1,0 +1,95 @@
+.guide {
+  max-width: 60rem;
+}
+
+.guide p,
+.guide li,
+.guide dd {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.guide a {
+  color: var(--color-accent-primary);
+}
+
+.guide pre {
+  overflow-x: auto;
+  padding: var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.guide__toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.guide-section {
+  margin-bottom: var(--space-lg);
+  padding: var(--space-lg);
+  scroll-margin-top: 5rem;
+}
+
+.guide-section > * + * {
+  margin-top: var(--space-md);
+}
+
+.guide-section ol,
+.guide-section ul:not(.guide__checks) {
+  padding-left: 1.4rem;
+  list-style: revert;
+}
+
+.guide__checks {
+  display: grid;
+  gap: var(--space-sm);
+  padding: 0;
+  list-style: none;
+}
+
+.guide__check {
+  display: grid;
+  grid-template-columns: 18px minmax(9rem, 14rem) 1fr;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.guide__check strong {
+  color: var(--color-text-primary);
+}
+
+.guide__check--ok svg {
+  color: var(--color-success);
+}
+
+.guide__check--attention svg {
+  color: var(--color-warning);
+}
+
+.guide__workflows > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: var(--space-sm);
+  padding-block: var(--space-xs);
+}
+
+.guide dt {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.guide__help dd {
+  margin: 0 0 var(--space-md);
+}
+
+@media (max-width: 640px) {
+  .guide__check {
+    grid-template-columns: 18px 1fr;
+  }
+
+  .guide__check > span:last-child {
+    grid-column: 2;
+  }
+}

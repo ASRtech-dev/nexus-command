@@ -1,0 +1,184 @@
+{
+  "name": "WF-C1 — War-Room Executive Dispatcher (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c1-webhook",
+      "name": "War-Room Alert Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "nexus-war-room-v1",
+      "position": [200, 220],
+      "parameters": {
+        "path": "nexus-war-room",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "c1-format",
+      "name": "Verify Secret & Format Executive Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 220],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction timingSafeEqualStr(a, b) {\n  if (!a || !b || a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\nconst raw = $input.first().json || {};\nconst expected = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst headers = raw.headers || {};\nconst provided = String(headers['x-nexus-webhook-secret'] || headers['X-Nexus-Webhook-Secret'] || '').trim();\nconst sigHeader = String(headers['x-nexus-signature'] || headers['X-Nexus-Signature'] || '').trim();\nconst b = raw.body || raw;\nif (!expected || expected.startsWith('CHANGE_ME_')) {\n  throw new Error('Unauthorized: NEXUS_WEBHOOK_SECRET not configured (fail-closed)');\n}\nlet hmacValid = false;\nif (sigHeader) {\n  const cleanSig = sigHeader.startsWith('sha256=') ? sigHeader.slice(7) : sigHeader;\n  const computed = crypto.createHmac('sha256', expected).update(JSON.stringify(b)).digest('hex');\n  hmacValid = timingSafeEqualStr(cleanSig, computed);\n  if (!hmacValid) {\n    throw new Error('Unauthorized: invalid X-Nexus-Signature HMAC (fail-closed)');\n  }\n}\nif (!hmacValid && !timingSafeEqualStr(provided, expected)) {\n  throw new Error('Unauthorized: missing or invalid NEXUS_WEBHOOK_SECRET / HMAC (fail-closed)');\n}\nconst formatted = `[NEXUS ${String(b.severity || 'critical').toUpperCase()}] ${b.title || 'Alert'}: ${b.message || ''}`;\nconst externalUrl = String($env.WAR_ROOM_WEBHOOK_URL || '').trim();\nconst chatId = String($env.TELEGRAM_CHAT_ID || '').trim();\nconst outboundBody = chatId\n  ? { chat_id: chatId, text: formatted, content: formatted }\n  : { content: formatted, text: formatted };\nreturn [{ json: { dispatch_id: b.dispatch_id || 'manual', channel: b.channel || 'telegram', formatted, external_url: externalUrl, outbound_body: outboundBody } }];"
+      }
+    },
+    {
+      "id": "c1-has-external",
+      "name": "External Webhook Configured?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [720, 220],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-ext-url",
+              "leftValue": "={{ $json.external_url }}",
+              "rightValue": "",
+              "operator": {"type": "string", "operation": "notEmpty"}
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "c1-send-external",
+      "name": "Send to Discord / Slack / Telegram Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [980, 120],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.external_url }}",
+        "options": {
+          "timeout": 8000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.outbound_body) }}"
+      }
+    },
+    {
+      "id": "c1-classify-delivery",
+      "name": "Classify External Delivery Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1240, 120],
+      "parameters": {
+        "jsCode": "const resp = $input.first().json || {};\nconst meta = $('Verify Secret & Format Executive Alert').first().json;\nconst failed = Boolean(resp.error);\nreturn [{ json: { dispatch_id: meta.dispatch_id, channel: meta.channel, status: failed ? 'failed' : 'delivered', details: failed ? String(resp.error?.message || 'External webhook delivery failed') : meta.formatted } }];"
+      }
+    },
+    {
+      "id": "c1-mark-skipped",
+      "name": "Mark Skipped Unconfigured",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [980, 340],
+      "parameters": {
+        "jsCode": "const meta = $('Verify Secret & Format Executive Alert').first().json;\nreturn [{ json: { dispatch_id: meta.dispatch_id, channel: meta.channel, status: 'skipped_unconfigured', details: 'WAR_ROOM_WEBHOOK_URL is empty in .env; logged locally only.' } }];"
+      }
+    },
+    {
+      "id": "c1-callback",
+      "name": "Callback Nexus Delivery Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1500, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/delivery-callback",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dispatch_id: $json.dispatch_id, channel: $json.channel, status: $json.status, details: $json.details }) }}"
+      }
+    },
+    {
+      "id": "c1-telemetry",
+      "name": "Log War-Room Delivery Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 220],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-C1', event_type: ($json.status === 'failed' || $json.error) ? 'execution_error' : 'execution_ok', status: ($json.status === 'failed' || $json.error) ? 'error' : 'ok', payload: { dispatch_id: $json.dispatch_id || null, delivery_status: $json.status || 'unknown', details: $json.details || $json.error?.message || null } }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "War-Room Alert Webhook": {
+      "main": [[{"node": "Verify Secret & Format Executive Alert", "type": "main", "index": 0}]]
+    },
+    "Verify Secret & Format Executive Alert": {
+      "main": [[{"node": "External Webhook Configured?", "type": "main", "index": 0}]]
+    },
+    "External Webhook Configured?": {
+      "main": [
+        [{"node": "Send to Discord / Slack / Telegram Webhook", "type": "main", "index": 0}],
+        [{"node": "Mark Skipped Unconfigured", "type": "main", "index": 0}]
+      ]
+    },
+    "Send to Discord / Slack / Telegram Webhook": {
+      "main": [[{"node": "Classify External Delivery Result", "type": "main", "index": 0}]]
+    },
+    "Classify External Delivery Result": {
+      "main": [[{"node": "Callback Nexus Delivery Status", "type": "main", "index": 0}]]
+    },
+    "Mark Skipped Unconfigured": {
+      "main": [[{"node": "Callback Nexus Delivery Status", "type": "main", "index": 0}]]
+    },
+    "Callback Nexus Delivery Status": {
+      "main": [[{"node": "Log War-Room Delivery Telemetry", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "name": "WF-K1 — Controlled SOP Distribution & Adoption Receipt (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "k1-webhook",
+      "name": "Nexus SOP Distribute Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "nexus-sop-distribute",
+      "parameters": {
+        "path": "nexus-sop-distribute",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "k1-verify",
+      "name": "Verify HMAC & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction timingSafeEqualStr(a, b) {\n  if (!a || !b || a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\nconst raw = $input.first().json || {};\nconst expected = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst headers = raw.headers || {};\nconst provided = String(headers['x-nexus-webhook-secret'] || headers['X-Nexus-Webhook-Secret'] || '').trim();\nconst sigHeader = String(headers['x-nexus-signature'] || headers['X-Nexus-Signature'] || '').trim();\nconst b = raw.body || raw;\nif (!expected || expected.startsWith('CHANGE_ME_')) {\n  throw new Error('Unauthorized: NEXUS_WEBHOOK_SECRET not configured (fail-closed)');\n}\nlet hmacValid = false;\nif (sigHeader) {\n  const cleanSig = sigHeader.startsWith('sha256=') ? sigHeader.slice(7) : sigHeader;\n  const computed = crypto.createHmac('sha256', expected).update(JSON.stringify(b)).digest('hex');\n  hmacValid = timingSafeEqualStr(cleanSig, computed);\n  if (!hmacValid) {\n    throw new Error('Unauthorized: invalid X-Nexus-Signature HMAC (fail-closed)');\n  }\n}\nif (!hmacValid && !timingSafeEqualStr(provided, expected)) {\n  throw new Error('Unauthorized: missing or invalid NEXUS_WEBHOOK_SECRET / HMAC (fail-closed)');\n}\nconst str = (v, max) => String(v == null ? '' : v).slice(0, max);\nconst distribution_id = str(b.distribution_id, 64).trim();\nif (!/^[0-9a-f-]{36}$/i.test(distribution_id)) throw new Error('Invalid distribution_id');\nconst recipient_email = str(b.recipient_email, 320).trim();\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient_email)) throw new Error('Invalid recipient_email');\nconst ack_url = str(b.ack_url, 500).trim();\nif (!/^https?:\\/\\//.test(ack_url)) throw new Error('Invalid ack_url');\nreturn [{ json: {\n  distribution_id,\n  recipient_email,\n  recipient_name: str(b.recipient_name, 200),\n  recipient_role: str(b.recipient_role, 150),\n  company: str(b.company, 200),\n  process_name: str(b.process_name, 250),\n  department: str(b.department, 120),\n  document_number: str(b.document_number, 80),\n  sop_version: str(b.sop_version, 16),\n  sop_sha256_short: str(b.sop_sha256_short, 16),\n  note: str(b.note, 1500),\n  ack_url,\n} }];"
+      }
+    },
+    {
+      "id": "k1-fetch-pdf",
+      "name": "Fetch Approved SOP PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "GET",
+        "url": "=http://backend:8000/api/v1/sop-distributions/webhook/{{ $json.distribution_id }}/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "k1-build-email",
+      "name": "Build SOP Rollout Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s || '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst r = $('Verify HMAC & Validate').first().json;\nconst noteBlock = r.note\n  ? `<div style=\"margin:14px 0;padding:12px 14px;background:#f8fafc;border-left:3px solid #0284c7;font-size:14px;color:#334155\">${esc(r.note).replace(/\\n/g, '<br>')}</div>`\n  : '';\nconst html = `<!doctype html><html><body style=\"margin:0;background:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;color:#0f172a\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding:24px 0\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0\">\n<tr><td style=\"background:#061a2e;color:#ffffff;padding:18px 24px;font-size:13px;letter-spacing:.09em\">NEXUS COMMAND · CONTROLLED SOP ROLLOUT</td></tr>\n<tr><td style=\"padding:22px 24px 8px\">\n<span style=\"display:inline-block;background:#047857;color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600\">APPROVED · v${esc(r.sop_version)}.0</span>\n<h1 style=\"font-size:20px;margin:14px 0 4px\">${esc(r.process_name)}</h1>\n<div style=\"font-size:13px;color:#475569\">${esc(r.company)} · ${esc(r.department)} · ${esc(r.document_number)} · SHA-256 #${esc(r.sop_sha256_short)}</div>\n</td></tr>\n<tr><td style=\"padding:14px 24px;font-size:15px;line-height:1.55\">\n<p style=\"margin:0 0 12px\">Hello <strong>${esc(r.recipient_name)}</strong>,</p>\n<p style=\"margin:0 0 12px\">An approved Standard Operating Procedure has been published for your team. The controlled PDF is attached to this email.</p>\n${noteBlock}\n<p style=\"margin:0 0 14px\">No Nexus Command login is required. Please review the procedure and confirm receipt using your personal one-time link below:</p>\n<a href=\"${esc(r.ack_url)}\" style=\"display:inline-block;background:#00508d;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600\">Open SOP &amp; confirm I have read it</a>\n<p style=\"font-size:12px;color:#64748b;margin:14px 0 0\">Your confirmation is linked to fingerprint #${esc(r.sop_sha256_short)} and updates team adoption telemetry (CB-6).</p>\n</td></tr>\n<tr><td style=\"background:#f8fafc;padding:12px 24px;font-size:11px;color:#94a3b8\">Sent by Nexus Command SOP rollout automation (n8n WF-K1). Sensitive personal data is pseudonymised before any AI processing.</td></tr>\n</table></td></tr></table></body></html>`;\nconst subject = `[Approved SOP v${r.sop_version}.0] ${r.process_name} — ${r.company}`.slice(0, 200);\nreturn $input.all().map((item) => ({ json: { ...r, subject, html }, binary: item.binary }));"
+      }
+    },
+    {
+      "id": "k1-send",
+      "name": "Send SOP Email (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1180,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "smtp": {
+          "id": "nexusMailpitSmtp",
+          "name": "Nexus Mailpit SMTP"
+        }
+      },
+      "parameters": {
+        "fromEmail": "={{ $env.REVIEW_MAIL_FROM || 'Nexus Command SOPs <sops@nexuscommand.example>' }}",
+        "toEmail": "={{ $json.recipient_email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "attachments": "data",
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "k1-classify",
+      "name": "Classify Delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r = $('Verify HMAC & Validate').first().json;\nconst item = $input.first().json || {};\nconst failed = Boolean(item.error);\nconst detail = failed\n  ? `SMTP delivery failed: ${String(item.error.message || item.error).slice(0, 200)}`\n  : `SOP PDF email delivered to SMTP relay at ${new Date().toISOString()}.`;\nreturn [{ json: { distribution_id: r.distribution_id, status: failed ? 'failed' : 'delivered', detail } }];"
+      }
+    },
+    {
+      "id": "k1-callback",
+      "name": "Report Delivery to Nexus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1660,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/sop-distributions/webhook/delivery-callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ distribution_id: $json.distribution_id, status: $json.status, detail: $json.detail }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "k1-telemetry",
+      "name": "Report Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1900,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-K1', event_type: $('Classify Delivery').first().json.status === 'delivered' ? 'execution_ok' : 'execution_error', status: $('Classify Delivery').first().json.status === 'delivered' ? 'ok' : 'error', payload: { distribution_id: $('Classify Delivery').first().json.distribution_id, sop_version: $('Verify HMAC & Validate').first().json.sop_version } }) }}",
+        "options": {
+          "timeout": 8000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Nexus SOP Distribute Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC & Validate": {
+      "main": [
+        [
+          {
+            "node": "Fetch Approved SOP PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Approved SOP PDF": {
+      "main": [
+        [
+          {
+            "node": "Build SOP Rollout Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build SOP Rollout Email": {
+      "main": [
+        [
+          {
+            "node": "Send SOP Email (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send SOP Email (SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Classify Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Delivery": {
+      "main": [
+        [
+          {
+            "node": "Report Delivery to Nexus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Delivery to Nexus": {
+      "main": [
+        [
+          {
+            "node": "Report Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "tags": [
+    {
+      "name": "Nexus Command"
+    },
+    {
+      "name": "WF-K1"
+    }
+  ]
+}

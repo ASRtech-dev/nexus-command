@@ -1,0 +1,64 @@
+{
+  "name": "Northline Industrial Supply",
+  "industry": "Industrial supplies distribution",
+  "employee_count": 30,
+  "hourly_rate": 65,
+  "country": "IE",
+  "teams": [
+    {
+      "name": "Sales & Customer Service",
+      "headcount": 6,
+      "processes": [
+        {"name": "Quote Preparation", "description": "Check availability and prepare a customer quote."},
+        {"name": "Customer Order Intake & Entry", "description": "Extract emailed purchase orders, check duplicates and exceptions, and approve ERP entry.", "discovery_demo": true},
+        {"name": "Order Status Requests", "description": "Answer customer queries using the current order status."},
+        {"name": "Returns Authorization", "description": "Review return eligibility and issue authorization."}
+      ]
+    },
+    {
+      "name": "Procurement & Inventory",
+      "headcount": 5,
+      "processes": [
+        {"name": "Replenishment Planning", "description": "Review available stock and propose replenishment."},
+        {"name": "Supplier Purchase Order Approval", "description": "Review spend and approve purchase orders before sending."},
+        {"name": "Stock Reconciliation", "description": "Investigate differences between counted and recorded stock."},
+        {"name": "Supplier Issue Resolution", "description": "Log shortages, delays, and quality claims with suppliers."}
+      ]
+    },
+    {
+      "name": "Warehouse & Fulfillment",
+      "headcount": 10,
+      "processes": [
+        {"name": "Goods Receiving", "description": "Match inbound deliveries to purchase orders and record exceptions."},
+        {"name": "Pick, Pack & Dispatch", "description": "Prepare orders for shipment and record dispatch."},
+        {"name": "Cycle Counting", "description": "Count priority stock against the inventory schedule."},
+        {"name": "Shipping Exception Handling", "description": "Investigate carrier exceptions and update affected orders."}
+      ]
+    },
+    {
+      "name": "Finance & Administration",
+      "headcount": 5,
+      "processes": [
+        {"name": "Supplier Invoice & PO Matching", "description": "Compare invoices, purchase orders, and receipts before approval."},
+        {"name": "Customer Invoicing", "description": "Create invoices from completed deliveries and validate totals."},
+        {"name": "Credit Approval", "description": "Review customer credit requests and record the decision."},
+        {"name": "Month-End Close", "description": "Complete reconciliations and prepare the monthly close."}
+      ]
+    },
+    {
+      "name": "Operations & Improvement",
+      "headcount": 4,
+      "processes": [
+        {"name": "SOP Review", "description": "Review procedure changes with the team that uses them."},
+        {"name": "Automation Change Approval", "description": "Review a proposed automation and record approval before activation."},
+        {"name": "Incident Triage", "description": "Classify incidents, assign owners, and track resolution."},
+        {"name": "Process Performance Review", "description": "Review performance signals and choose the next improvement."}
+      ]
+    }
+  ],
+  "stakeholders": [
+    {"full_name": "Maya Chen", "title": "Operations Manager / Process Owner", "stakeholder_role": "sponsor", "email": "maya.chen@northline.example"},
+    {"full_name": "Alex Reed", "title": "Order Desk Lead / Subject Matter Expert", "stakeholder_role": "champion", "email": "alex.reed@northline.example"},
+    {"full_name": "Jordan Shaw", "title": "General Manager / Sign-off Approver", "stakeholder_role": "sponsor", "email": "jordan.shaw@northline.example"}
+  ]
+}

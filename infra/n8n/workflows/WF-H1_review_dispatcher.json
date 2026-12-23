@@ -1,0 +1,358 @@
+{
+  "name": "WF-H1 — Review Dispatcher (Nexus Command)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "h1-webhook",
+      "name": "Nexus Review Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "webhookId": "nexus-review-dispatch",
+      "parameters": {
+        "path": "nexus-review-dispatch",
+        "httpMethod": "POST",
+        "responseMode": "onReceived"
+      }
+    },
+    {
+      "id": "h1-verify",
+      "name": "Verify HMAC & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction timingSafeEqualStr(a, b) {\n  if (!a || !b || a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\nconst raw = $input.first().json || {};\nconst expected = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst headers = raw.headers || {};\nconst provided = String(headers['x-nexus-webhook-secret'] || headers['X-Nexus-Webhook-Secret'] || '').trim();\nconst sigHeader = String(headers['x-nexus-signature'] || headers['X-Nexus-Signature'] || '').trim();\nconst b = raw.body || raw;\nif (!expected || expected.startsWith('CHANGE_ME_')) {\n  throw new Error('Unauthorized: NEXUS_WEBHOOK_SECRET not configured (fail-closed)');\n}\nlet hmacValid = false;\nif (sigHeader) {\n  const cleanSig = sigHeader.startsWith('sha256=') ? sigHeader.slice(7) : sigHeader;\n  const computed = crypto.createHmac('sha256', expected).update(JSON.stringify(b)).digest('hex');\n  hmacValid = timingSafeEqualStr(cleanSig, computed);\n  if (!hmacValid) {\n    throw new Error('Unauthorized: invalid X-Nexus-Signature HMAC (fail-closed)');\n  }\n}\nif (!hmacValid && !timingSafeEqualStr(provided, expected)) {\n  throw new Error('Unauthorized: missing or invalid NEXUS_WEBHOOK_SECRET / HMAC (fail-closed)');\n}\nconst str = (v, max) => String(v == null ? '' : v).slice(0, max);\nconst assignment_id = str(b.assignment_id, 64).trim();\nif (!/^[0-9a-f-]{36}$/i.test(assignment_id)) throw new Error('Invalid assignment_id');\nconst recipient_email = str(b.recipient_email, 320).trim();\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipient_email)) throw new Error('Invalid recipient_email');\nconst decision_url = str(b.decision_url, 500).trim();\nif (!/^https?:\\/\\//.test(decision_url)) throw new Error('Invalid decision_url');\nreturn [{ json: {\n  assignment_id,\n  recipient_email,\n  recipient_name: str(b.recipient_name, 200),\n  task_type: str(b.task_type, 16),\n  task_label: str(b.task_label, 80),\n  company: str(b.company, 200),\n  report_title: str(b.report_title, 300),\n  snapshot_hash8: str(b.snapshot_hash8, 8),\n  due_label: str(b.due_label, 40),\n  cover_message: str(b.cover_message, 4000),\n  decision_url,\n  reminder_attempt: str(b.reminder_attempt, 48),\n} }];"
+      }
+    },
+    {
+      "id": "h1-fetch-pdf",
+      "name": "Fetch Sealed PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "GET",
+        "url": "=http://backend:8000/api/v1/reviews/webhook/assignments/{{ $json.assignment_id }}/pdf",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "h1-build",
+      "name": "Build Role Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s || '').replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\nconst r = $('Verify HMAC & Validate').first().json;\nconst colors = { analyse: '#2563eb', modify: '#7c3aed', validate: '#d97706', accept: '#059669' };\nconst accent = colors[r.task_type] || '#0f172a';\nconst paragraphs = esc(r.cover_message).split(/\\n{2,}/).map((p) => `<p style=\"margin:0 0 12px\">${p.replace(/\\n/g, '<br>')}</p>`).join('');\nconst html = `<!doctype html><html><body style=\"margin:0;background:#f1f5f9;font-family:Segoe UI,Arial,sans-serif;color:#0f172a\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding:24px 0\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0\">\n<tr><td style=\"background:#0f172a;color:#ffffff;padding:18px 24px;font-size:14px;letter-spacing:.08em\">NEXUS COMMAND · REVIEW ${r.reminder_attempt ? 'REMINDER' : 'REQUEST'}</td></tr>\n<tr><td style=\"padding:22px 24px 6px\"><span style=\"display:inline-block;background:${accent};color:#fff;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:600\">${esc(r.task_label)}</span>\n<h1 style=\"font-size:20px;margin:14px 0 4px\">${esc(r.report_title)}</h1>\n<div style=\"font-size:13px;color:#475569\">${esc(r.company)} · sealed report #${esc(r.snapshot_hash8)}${r.due_label ? ' · due ' + esc(r.due_label) : ''}</div></td></tr>\n<tr><td style=\"padding:16px 24px;font-size:15px;line-height:1.55\">${paragraphs}</td></tr>\n<tr><td style=\"padding:4px 24px 22px\"><a href=\"${esc(r.decision_url)}\" style=\"display:inline-block;background:${accent};color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600\">Open review and record your decision</a>\n<p style=\"font-size:12px;color:#64748b;margin:14px 0 0\">The sealed PDF is attached. This personal link works once and expires automatically. Your decision is recorded with your typed name and the report's SHA-256 fingerprint.</p></td></tr>\n<tr><td style=\"background:#f8fafc;padding:12px 24px;font-size:11px;color:#94a3b8\">Sent by the Nexus Command review automation (n8n WF-H1). Personal data is pseudonymised before any AI processing.</td></tr>\n</table></td></tr></table></body></html>`;\nconst prefix = r.reminder_attempt ? 'Reminder: ' : '';\nconst subject = `${prefix}[${r.task_label}] ${r.report_title} — ${r.company}`.slice(0, 200);\nreturn $input.all().map((item) => ({ json: { ...r, subject, html }, binary: item.binary }));"
+      }
+    },
+    {
+      "id": "h1-send",
+      "name": "Send Review Email (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1180,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "smtp": {
+          "id": "nexusMailpitSmtp",
+          "name": "Nexus Mailpit SMTP"
+        }
+      },
+      "parameters": {
+        "fromEmail": "={{ $env.REVIEW_MAIL_FROM || 'Nexus Command Reviews <reviews@nexuscommand.example>' }}",
+        "toEmail": "={{ $json.recipient_email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "attachments": "data",
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "h1-classify",
+      "name": "Classify Delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1420,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const r = $('Verify HMAC & Validate').first().json;\nconst item = $input.first().json || {};\nconst failed = Boolean(item.error);\nconst detail = failed\n  ? `SMTP delivery failed: ${String(item.error.message || item.error).slice(0, 200)}`\n  : `Email delivered to the SMTP relay (Mailpit) at ${new Date().toISOString()}.`;\nreturn [{ json: { assignment_id: r.assignment_id, reminder_attempt: r.reminder_attempt, status: failed ? 'failed' : 'delivered', detail } }];"
+      }
+    },
+    {
+      "id": "h1-callback",
+      "name": "Report Delivery to Nexus",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1660,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/reviews/webhook/delivery-callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ assignment_id: $json.assignment_id, status: $json.status, detail: $json.detail, ...($json.reminder_attempt ? { reminder_attempt: $json.reminder_attempt } : {}) }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "h1-telemetry",
+      "name": "Report Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1900,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-H1', event_type: $('Classify Delivery').first().json.status === 'delivered' ? 'execution_ok' : 'execution_error', status: $('Classify Delivery').first().json.status === 'delivered' ? 'ok' : 'error', payload: { assignment_id: $('Classify Delivery').first().json.assignment_id, task_type: $('Verify HMAC & Validate').first().json.task_type } }) }}",
+        "options": {
+          "timeout": 8000
+        }
+      }
+    },
+    {
+      "id": "h1-reminder-schedule",
+      "name": "Check Review Deadlines Hourly",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        540
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "h1-reminder-sign",
+      "name": "Sign Reminder Scan",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        540
+      ],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nconst key = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nif (!key || key.startsWith('CHANGE_ME_')) throw new Error('Review reminder signing is not configured');\nconst body = JSON.stringify({workflow: 'WF-H1'});\nconst signature = crypto.createHmac('sha256', key).update(body).digest('hex');\nreturn [{json: {body, signature}}];"
+      }
+    },
+    {
+      "id": "h1-reminder-scan",
+      "name": "Request Due Review Reminders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "position": [
+        700,
+        540
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/reviews/webhook/reminders",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Signature",
+              "value": "={{ 'sha256=' + $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.body }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Nexus Review Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify HMAC & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify HMAC & Validate": {
+      "main": [
+        [
+          {
+            "node": "Fetch Sealed PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Sealed PDF": {
+      "main": [
+        [
+          {
+            "node": "Build Role Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Role Email": {
+      "main": [
+        [
+          {
+            "node": "Send Review Email (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Review Email (SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Classify Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Delivery": {
+      "main": [
+        [
+          {
+            "node": "Report Delivery to Nexus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report Delivery to Nexus": {
+      "main": [
+        [
+          {
+            "node": "Report Telemetry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Review Deadlines Hourly": {
+      "main": [
+        [
+          {
+            "node": "Sign Reminder Scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Reminder Scan": {
+      "main": [
+        [
+          {
+            "node": "Request Due Review Reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

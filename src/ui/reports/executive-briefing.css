@@ -1,0 +1,116 @@
+/* ============================================================
+ * Nexus Command — Executive Briefing Panel (WF-J1)
+ * ============================================================ */
+
+.briefing-card {
+    padding: 16px 18px;
+    margin-bottom: var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-top: 3px solid rgba(56, 189, 248, 0.65);
+}
+
+.briefing-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.briefing-card__title-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.briefing-card__title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+}
+
+.briefing-card__sub {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary);
+}
+
+.briefing-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.briefing-kpi {
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-tertiary);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.briefing-kpi__label {
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+}
+
+.briefing-kpi__val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--color-text-primary);
+}
+
+.briefing-kpi__sub {
+    font-size: 0.71rem;
+    color: var(--color-text-muted);
+}
+
+.briefing-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border-subtle);
+}
+
+.briefing-preview-block {
+    padding: 11px 13px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-bg-primary);
+}
+
+.briefing-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.briefing-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.briefing-form__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+@media (max-width: 820px) {
+    .briefing-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .briefing-form__row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

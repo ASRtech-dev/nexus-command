@@ -1,0 +1,116 @@
+{
+  "name": "WF-F1 — Commercial SOW Proposal Drafter (Numeric-Locked PII-Safe Narrative)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "f1-webhook",
+      "name": "Nexus SOW Proposal Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "nexus-sow-drafter-v1",
+      "position": [200, 220],
+      "parameters": {
+        "path": "nexus-sow-drafter",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      }
+    },
+    {
+      "id": "f1-verify",
+      "name": "Verify Secret & Prepare SOW Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 220],
+      "parameters": {
+        "jsCode": "const crypto = require('crypto');\nfunction timingSafeEqualStr(a, b) {\n  if (!a || !b || a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\nconst raw = $input.first().json || {};\nconst expected = String($env.NEXUS_WEBHOOK_SECRET || '').trim();\nconst headers = raw.headers || {};\nconst provided = String(headers['x-nexus-webhook-secret'] || headers['X-Nexus-Webhook-Secret'] || '').trim();\nconst sigHeader = String(headers['x-nexus-signature'] || headers['X-Nexus-Signature'] || '').trim();\nconst b = raw.body || raw;\nif (!expected || expected.startsWith('CHANGE_ME_')) {\n  throw new Error('Unauthorized: NEXUS_WEBHOOK_SECRET not configured (fail-closed)');\n}\nlet hmacValid = false;\nif (sigHeader) {\n  const cleanSig = sigHeader.startsWith('sha256=') ? sigHeader.slice(7) : sigHeader;\n  const computed = crypto.createHmac('sha256', expected).update(JSON.stringify(b)).digest('hex');\n  hmacValid = timingSafeEqualStr(cleanSig, computed);\n  if (!hmacValid) {\n    throw new Error('Unauthorized: invalid X-Nexus-Signature HMAC (fail-closed)');\n  }\n}\nif (!hmacValid && !timingSafeEqualStr(provided, expected)) {\n  throw new Error('Unauthorized: missing or invalid NEXUS_WEBHOOK_SECRET / HMAC (fail-closed)');\n}\nreturn [{ json: { client_id: b.client_id || null, title: b.title || 'Commercial Proposal & SOW', sow_brief: String(b.sow_brief || 'Generate an executive commercial SOW narrative using locked placeholders.'), client_blocklist: Array.isArray(b.client_blocklist) ? b.client_blocklist : [], placeholders: Array.isArray(b.placeholders) ? b.placeholders : [], fallback_markdown: String(b.fallback_markdown || '') } }];"
+      }
+    },
+    {
+      "id": "f1-draft-llm",
+      "name": "Draft Executive Narrative (Dedicated SOW Endpoint)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 220],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/sow/draft-narrative",
+        "options": {
+          "timeout": 20000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sow_brief: $json.sow_brief, client_blocklist: $json.client_blocklist || [], placeholders: $json.placeholders || [] }) }}"
+      }
+    },
+    {
+      "id": "f1-telemetry",
+      "name": "Log SOW Drafting Telemetry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 220],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "http://backend:8000/api/v1/automation/webhooks/telemetry",
+        "options": {
+          "timeout": 8000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Nexus-Webhook-Secret",
+              "value": "={{ $env.NEXUS_WEBHOOK_SECRET || '' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ workflow_id: 'WF-F1', event_type: ($json.error || !$json.drafted_prose) ? 'execution_error' : 'execution_ok', status: ($json.error || !$json.drafted_prose) ? 'error' : 'ok', payload: { llm_used: Boolean($json.drafted_prose && !$json.error), audit_log_id: $json.audit_log_id || null, fallback_reason: $json.error?.message || null } }) }}"
+      }
+    },
+    {
+      "id": "f1-return",
+      "name": "Return Drafted SOW Prose to Numeric Lock",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1260, 220],
+      "parameters": {
+        "jsCode": "const draftNode = $('Draft Executive Narrative (Dedicated SOW Endpoint)').first().json || {};\nconst inputMeta = $('Verify Secret & Prepare SOW Brief').first().json || {};\nconst llmText = String(draftNode.drafted_prose || '').trim();\nconst llmUsed = Boolean(llmText && !draftNode.error);\nreturn [{ json: { drafted_prose: llmUsed ? llmText : '', drafted_markdown: llmUsed ? llmText : inputMeta.fallback_markdown, llm_used: llmUsed, fallback_used: !llmUsed, audit_log_id: draftNode.audit_log_id || null } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Nexus SOW Proposal Webhook": {
+      "main": [[{"node": "Verify Secret & Prepare SOW Brief", "type": "main", "index": 0}]]
+    },
+    "Verify Secret & Prepare SOW Brief": {
+      "main": [[{"node": "Draft Executive Narrative (Dedicated SOW Endpoint)", "type": "main", "index": 0}]]
+    },
+    "Draft Executive Narrative (Dedicated SOW Endpoint)": {
+      "main": [[{"node": "Log SOW Drafting Telemetry", "type": "main", "index": 0}]]
+    },
+    "Log SOW Drafting Telemetry": {
+      "main": [[{"node": "Return Drafted SOW Prose to Numeric Lock", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

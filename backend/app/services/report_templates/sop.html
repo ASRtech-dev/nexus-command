@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{ document_number }} &mdash; {{ process_name }}</title>
+<style>
+{{ css | safe }}
+@page {
+  @top-left { content: "{{ css_top_left | safe }}"; }
+  @top-right { content: "{{ css_top_right | safe }}"; }
+  @bottom-left { content: "{{ css_bottom_left | safe }}"; }
+  @bottom-right { content: "Page " counter(page) " / {% if page_total %}{{ page_total }}{% else %}" counter(pages) "{% endif %}"; }
+}
+</style>
+</head>
+<body>
+
+{% if watermark_text %}
+<div class="watermark {% if status_tone == 'outdated' %}watermark--outdated{% endif %}">{{ watermark_text }}</div>
+{% endif %}
+
+<div class="content-layer">
+  <header class="doc-banner">
+    <div class="doc-banner__top">
+      <span class="doc-banner__brand">NEXUS COMMAND &middot; STANDARD OPERATING PROCEDURE</span>
+      <span class="doc-banner__status-cell">
+        <span class="status-badge status-badge--{{ status_tone }}">{{ status_label }}</span>
+      </span>
+    </div>
+    <h1 class="doc-banner__title">{{ process_name }}</h1>
+    <div class="doc-banner__sub">{{ client_name }} &middot; {{ department }} &middot; {{ document_number }} &middot; Version {{ version_label }}</div>
+  </header>
+  <div class="doc-accent"></div>
+
+  <table class="control-grid">
+    <tr>
+      <th>Document ID</th>
+      <td class="mono">{{ document_number }}</td>
+      <th>Version</th>
+      <td><strong>{{ version_label }}</strong> ({{ status_label }})</td>
+    </tr>
+    <tr>
+      <th>Company</th>
+      <td>{{ client_name }}</td>
+      <th>Department</th>
+      <td>{{ department }}</td>
+    </tr>
+    <tr>
+      <th>Process Track</th>
+      <td>{{ process_track_label }} &middot; Map Rev. {{ process_revision }}</td>
+      <th>Issue Date (UTC)</th>
+      <td>{{ issued_at }}</td>
+    </tr>
+    <tr>
+      <th>Author</th>
+      <td>{{ author }}</td>
+      <th>Approved By</th>
+      <td>{% if approved_by %}{{ approved_by }} ({{ approved_at }}){% else %}<span class="muted">Pending formal approval</span>{% endif %}</td>
+    </tr>
+    <tr>
+      <th>Standard</th>
+      <td>ISO 9001:2015 &sect;7.5 &middot; EPA QA/G-6</td>
+      <th>Content SHA-256</th>
+      <td class="mono">{{ short_hash }}</td>
+    </tr>
+  </table>
+
+  {% if stale %}
+  <div class="callout callout--danger">
+    <strong>Revision notice:</strong> The underlying process map has changed since this SOP version was authored. Review, update, and re-approve before operational use.
+  </div>
+  {% elif not is_approved %}
+  <div class="callout callout--warn">
+    <strong>Draft document:</strong> This SOP version is awaiting formal human approval in Nexus Command and is not released for production use.
+  </div>
+  {% endif %}
+
+  {% if flow_svg %}
+  <section class="flow-block">
+    <div class="flow-block__caption">Process Flow Overview &mdash; {{ process_track_label }} (Rev. {{ process_revision }})</div>
+    {{ flow_svg | safe }}
+  </section>
+  {% endif %}
+
+  {% for sec in sections %}
+  <section class="sop-section">
+    <h2 class="sop-section__heading"><span class="sop-section__num">{{ sec.number }}</span>{{ sec.title }}</h2>
+    <div class="sop-section__body">{{ sec.html | safe }}</div>
+  </section>
+  {% endfor %}
+
+  <section class="sop-section">
+    <h2 class="sop-section__heading"><span class="sop-section__num">{{ history_section_number }}</span>Document Control &amp; Revision History</h2>
+    <table class="data">
+      <thead>
+        <tr>
+          <th style="width: 11%;">Version</th>
+          <th style="width: 19%;">Date (UTC)</th>
+          <th style="width: 20%;">Author</th>
+          <th style="width: 34%;">Summary of Changes</th>
+          <th style="width: 16%;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history %}
+        <tr>
+          <td><strong>v{{ item.version }}.0</strong></td>
+          <td>{{ item.date }}</td>
+          <td>{{ item.author }}</td>
+          <td>{{ item.change_note }}</td>
+          <td>{{ item.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="sop-section">
+    <h2 class="sop-section__heading"><span class="sop-section__num">{{ approval_section_number }}</span>Authorization &amp; Integrity Record</h2>
+    <table class="signoff">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Role</th>
+          <th style="width: 32%;">Name</th>
+          <th style="width: 24%;">Timestamp (UTC)</th>
+          <th style="width: 20%;">State</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Prepared / Authored</strong></td>
+          <td>{{ author }}</td>
+          <td>{{ issued_at }}</td>
+          <td>Recorded</td>
+        </tr>
+        <tr>
+          <td><strong>Reviewed &amp; Approved</strong></td>
+          <td>{{ approved_by or "Pending human sign-off" }}</td>
+          <td>{{ approved_at or "—" }}</td>
+          <td>{{ "Approved" if is_approved else "Pending" }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="hash-box">SHA-256: {{ content_hash }}</div>
+    <p class="doc-footer-note">
+      Generated deterministically by {{ renderer_version }} for {{ client_name }}. Verify active version status inside Nexus Command before execution.
+    </p>
+  </section>
+</div>
+
+</body>
+</html>

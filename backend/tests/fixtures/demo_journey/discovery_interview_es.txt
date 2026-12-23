@@ -1,0 +1,5 @@
+Entrevista de Discovery con Laura Prueba, responsable de administración de Distribuciones Ejemplo Norte (laura.prueba@ejemplo-norte.example, IBAN ES91 2100 0418 4502 0005 1332).
+Recibimos unos 320 pedidos al mes por Email y los copiamos a mano en Excel.
+Cada pedido tarda 25 minutos en capturarse y otros 10 minutos en revisarse antes de pasarlo al ERP.
+Hay errores de transcripción y pedidos duplicados que obligan a retrabajo.
+La aprobación del responsable comercial genera una espera de 1 día antes de confirmar el pedido.
