@@ -79,6 +79,12 @@ export function workflowId(key) {
     return `nexus${key.replace(/[^A-Za-z0-9]/g, '')}`;
 }
 
+/** True when n8n already has this repository workflow, even if its name carries a version note such as "[repo 2026-12-08]". */
+export function isInstalled(key, workflow, installed) {
+    const baseName = name => name.trim().replace(/\s*\[[^\]]*\]$/, '');
+    return installed.some(w => w.id === workflowId(key) || baseName(w.name) === baseName(workflow.name));
+}
+
 /** Give a repository workflow a stable id and route its failures to the WF-G1 watchdog. */
 export function prepareWorkflow(key, workflow) {
     const settings = { ...workflow.settings };

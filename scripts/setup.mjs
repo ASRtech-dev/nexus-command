@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline';
 import { Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import {
-    isUnset, mergeEnv, missingSecrets, parseEnv, prepareWorkflow, quoteEnv, toContainerUrl, toHostUrl, workflowId,
+    isInstalled, isUnset, mergeEnv, missingSecrets, parseEnv, prepareWorkflow, quoteEnv, toContainerUrl, toHostUrl, workflowId,
 } from './setup-lib.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -388,7 +388,7 @@ async function setupN8n() {
     const env = readEnv();
     const existing = installedWorkflows(env);
     const all = repositoryWorkflows();
-    const missing = all.filter(({ key, workflow }) => !existing.some(w => w.id === workflowId(key) || w.name === workflow.name));
+    const missing = all.filter(({ key, workflow }) => !isInstalled(key, workflow, existing));
     if (missing.length) {
         const mail = JSON.parse(readFileSync(join(ROOT, 'infra/n8n/credentials/mailpit-smtp.example.json'), 'utf8'));
         importIntoN8n(env, 'credentials', mail);
@@ -445,7 +445,7 @@ async function check() {
     if (health?.checks?.n8n.status === 'ok') {
         const installed = installedWorkflows(env);
         const all = repositoryWorkflows();
-        const found = all.filter(({ key, workflow }) => installed.some(w => w.id === workflowId(key) || w.name === workflow.name)).length;
+        const found = all.filter(({ key, workflow }) => isInstalled(key, workflow, installed)).length;
         report(found === all.length, `Workflows ${found}/${all.length}`, 'npm run setup');
         info(t(`${installedWorkflows(env, true).length} active`, `${installedWorkflows(env, true).length} activos`));
     }

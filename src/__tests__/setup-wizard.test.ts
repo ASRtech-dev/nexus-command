@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-    mergeEnv, missingSecrets, parseEnv, prepareWorkflow, quoteEnv, toContainerUrl, toHostUrl,
+    isInstalled, mergeEnv, missingSecrets, parseEnv, prepareWorkflow, quoteEnv, toContainerUrl, toHostUrl,
     // @ts-expect-error plain JavaScript module shared with the Node wizard
 } from '../../scripts/setup-lib.mjs';
 
@@ -34,5 +34,14 @@ describe('setup wizard helpers', () => {
             name: 'n', id: 'nexusWFB1', active: false, nodes: [], settings: { a: 1, errorWorkflow: 'nexusWFG1' },
         });
         expect(prepareWorkflow('WF-G1', flow).settings).toEqual({ a: 1 });
+    });
+
+    it('recognizes installed workflows by id or by name with a version note', () => {
+        const flow = { name: 'WF-B1 — Feeder (Nexus Command)' };
+        const has = (id: string, name: string) => isInstalled('WF-B1', flow, [{ id, name }]);
+        expect(has('nexusWFB1', 'Renamed')).toBe(true);
+        expect(has('x', 'WF-B1 — Feeder (Nexus Command)')).toBe(true);
+        expect(has('x', 'WF-B1 — Feeder (Nexus Command) [repo 2026-12-08]')).toBe(true);
+        expect(has('x', 'WF-B1 — Another feeder [repo 2026-12-08]')).toBe(false);
     });
 });
