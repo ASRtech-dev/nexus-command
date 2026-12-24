@@ -24,19 +24,19 @@ It runs on your own computer, and you choose the AI model.
 <table>
 <tr>
 <td width="50%" valign="top">
-<a href="docs/videos/follow-the-work.mp4"><img src="docs/images/follow-the-work.webp" alt="Preview: a manual Excel step is found, removed, and the approved process becomes an n8n draft"></a>
-<br><b><a href="docs/videos/follow-the-work.mp4">▶ Follow the work</a></b> · 37 s<br>
+<a href="https://cdn.jsdelivr.net/gh/ASRtech-dev/nexus-command@main/docs/videos/follow-the-work.mp4"><img src="docs/images/follow-the-work.webp" alt="Preview: a manual Excel step is found, removed, and the approved process becomes an n8n draft"></a>
+<br><b><a href="https://cdn.jsdelivr.net/gh/ASRtech-dev/nexus-command@main/docs/videos/follow-the-work.mp4">▶ Follow the work</a></b> · 37 s<br>
 One process, from evidence to an n8n draft.
 </td>
 <td width="50%" valign="top">
-<a href="docs/videos/inside-the-guardrails.mp4"><img src="docs/images/inside-the-guardrails.webp" alt="Preview: personal data is replaced before AI use, sources are compared and a release gate is checked"></a>
-<br><b><a href="docs/videos/inside-the-guardrails.mp4">▶ Inside the guardrails</a></b> · 50 s<br>
+<a href="https://cdn.jsdelivr.net/gh/ASRtech-dev/nexus-command@main/docs/videos/inside-the-guardrails.mp4"><img src="docs/images/inside-the-guardrails.webp" alt="Preview: personal data is replaced before AI use, sources are compared and a release gate is checked"></a>
+<br><b><a href="https://cdn.jsdelivr.net/gh/ASRtech-dev/nexus-command@main/docs/videos/inside-the-guardrails.mp4">▶ Inside the guardrails</a></b> · 50 s<br>
 Data protection, checked numbers and approvals.
 </td>
 </tr>
 </table>
 
-Select a preview to open the full video with sound. The companies, people and figures are fictional.
+Select a preview to play the full video with sound (served by jsDelivr; the files are in [docs/videos](docs/videos)). The companies, people and figures are fictional.
 
 ## What it does
 
