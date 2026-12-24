@@ -119,7 +119,7 @@ export function ToBeApprovalCard({ process, allProcesses, onEditDesign }: {
                             </button>
                         )}
                     </div>
-                    {!canApprove && <span className="text-muted text-xs">Only a consultant or admin can approve.</span>}
+                    {!canApprove && <span className="text-muted text-xs">Only an editor or admin can approve.</span>}
                     {approve.isError && <p role="alert">Approval failed. Review the saved revision.</p>}
                 </div>
             )}

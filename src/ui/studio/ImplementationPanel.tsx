@@ -400,7 +400,7 @@ export function ImplementationPanel({
                         type="button"
                         className="btn btn--primary btn--full"
                         disabled={!canWrite || !isToBe || triggerPending}
-                        title={canWrite ? undefined : es ? 'Requiere rol de consultor o administrador' : 'Requires a consultant or admin role'}
+                        title={canWrite ? undefined : es ? 'Requiere rol de editor o administrador' : 'Requires an editor or admin role'}
                         onClick={handleTriggerClick}
                     >
                         <span className="meth-btn-content">
@@ -504,7 +504,7 @@ export function ImplementationPanel({
                             type="button"
                             className="btn btn--secondary btn--sm"
                             disabled={!canWrite || !isToBe || downloadingJson}
-                            title={canWrite ? undefined : es ? 'Requiere rol de consultor o administrador' : 'Requires a consultant or admin role'}
+                            title={canWrite ? undefined : es ? 'Requiere rol de editor o administrador' : 'Requires an editor or admin role'}
                             onClick={onDownloadDraftJson}
                         >
                             <span className="meth-btn-content">

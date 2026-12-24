@@ -1,5 +1,5 @@
 // ============================================================
-// Nexus Command — Consulting CRM: Clients, Contacts & Business Processes
+// Nexus Command — Companies, Contacts & Business Processes
 // Powered by PostgreSQL + FastAPI + NetworkX + TanStack Query
 // ============================================================
 
@@ -97,9 +97,9 @@ export function ClientsPage() {
             queryClient.invalidateQueries({ queryKey: ['crm', 'clients'] });
             setActiveClientId(created.id);
             setShowClientForm(false);
-            setFeedback(`Client "${created.name}" created in PostgreSQL.`);
+            setFeedback(`Company "${created.name}" created in PostgreSQL.`);
         },
-        onError: err => setFeedback(err instanceof Error ? err.message : 'Failed to create client'),
+        onError: err => setFeedback(err instanceof Error ? err.message : 'Failed to create company'),
     });
 
     const updateClientMutation = useMutation({
@@ -115,7 +115,7 @@ export function ClientsPage() {
             setShowEditClientForm(false);
             toast.success(`Updated "${updated.name}" settings & PII blocklist.`);
         },
-        onError: err => toast.error(err instanceof Error ? err.message : 'Failed to update client'),
+        onError: err => toast.error(err instanceof Error ? err.message : 'Failed to update company'),
     });
 
     const createContactMutation = useMutation({
@@ -200,9 +200,9 @@ export function ClientsPage() {
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['crm', 'clients'] });
             setActiveClientId(null);
-            toast.success('Client deleted.');
+            toast.success('Company deleted.');
         },
-        onError: err => toast.error(err instanceof Error ? err.message : 'Cannot delete client'),
+        onError: err => toast.error(err instanceof Error ? err.message : 'Cannot delete company'),
     });
 
     const handleCreateClient = (e: React.FormEvent<HTMLFormElement>) => {
@@ -336,7 +336,7 @@ export function ClientsPage() {
             {showClientForm && (
                 <div className="card" style={{ marginBottom: 'var(--space-lg)', padding: 'var(--space-lg)' }}>
                     <h3 className="card__title" style={{ marginBottom: 'var(--space-md)' }}>
-                        New SME Client Account
+                        New company
                     </h3>
                     <form onSubmit={handleCreateClient}>
                         <div className="form-row">
@@ -389,7 +389,7 @@ export function ClientsPage() {
                             </div>
                         </div>
                         <div className="form-group">
-                            <label className="form-label">Consulting Notes</label>
+                            <label className="form-label">Notes</label>
                             <textarea className="form-textarea" name="notes" rows={2} />
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 'var(--space-sm)' }}>
@@ -397,7 +397,7 @@ export function ClientsPage() {
                                 Cancel
                             </button>
                             <button type="submit" className="btn btn--primary" disabled={createClientMutation.isPending}>
-                                {createClientMutation.isPending ? 'Saving...' : 'Create Client'}
+                                {createClientMutation.isPending ? 'Saving...' : 'Create Company'}
                             </button>
                         </div>
                     </form>
@@ -405,7 +405,7 @@ export function ClientsPage() {
             )}
 
             {clientsQuery.isLoading ? (
-                <div className="empty-state">Loading SME clients from FastAPI + PostgreSQL...</div>
+                <div className="empty-state">Loading companies...</div>
             ) : clientsQuery.isError ? (
                 <div className="empty-state">
                     <div className="empty-state__icon">🔌</div>
@@ -419,7 +419,7 @@ export function ClientsPage() {
                     {/* Left: SME Client List */}
                     {!lockedCompanyId && <div className="card glass-panel" style={{ padding: 'var(--space-md)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-md)' }}>
-                            <strong style={{ fontSize: 'var(--font-size-sm)' }}>SME Accounts ({clients.length})</strong>
+                            <strong style={{ fontSize: 'var(--font-size-sm)' }}>Companies ({clients.length})</strong>
                             <span className="badge badge--informs">PostgreSQL</span>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-sm)' }}>
@@ -489,8 +489,8 @@ export function ClientsPage() {
                                             onClick={async () => {
                                                 const ok = await confirmAction({
                                                     title: `Delete ${selectedClient.name}?`,
-                                                    message: 'Clients with sealed SHA-256 reports are protected by SOP 04 legal retention.',
-                                                    confirmLabel: 'Delete Client',
+                                                    message: 'Companies with sealed SHA-256 reports are protected by SOP 04 legal retention.',
+                                                    confirmLabel: 'Delete Company',
                                                     destructive: true,
                                                 });
                                                 if (ok) deleteClientMutation.mutate(selectedClient.id);
@@ -591,7 +591,7 @@ export function ClientsPage() {
                                             Cancel
                                         </button>
                                         <button type="submit" className="btn btn--primary btn--sm" disabled={updateClientMutation.isPending}>
-                                            💾 Save Client Changes
+                                            💾 Save Company Changes
                                         </button>
                                     </div>
                                 </form>
@@ -782,7 +782,7 @@ export function ClientsPage() {
                             {activeTab === 'contacts' && (
                                 <div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 'var(--space-md)' }}>
-                                        <span className="text-sm text-muted">Structured stakeholder roles for this SME client</span>
+                                        <span className="text-sm text-muted">Structured stakeholder roles for this company</span>
                                         <button className="btn btn--primary btn--sm" onClick={() => setShowContactForm(prev => !prev)}>
                                             {showContactForm ? '✕ Cancel' : '＋ Add Contact'}
                                         </button>
@@ -887,7 +887,7 @@ export function ClientsPage() {
                             {activeTab === 'programs' && (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-lg)' }}>
                                     <div>
-                                        <h4 style={{ marginBottom: '8px' }}>🛡️ Client PII Blocklist (Protected before AI API)</h4>
+                                        <h4 style={{ marginBottom: '8px' }}>🛡️ Company PII Blocklist (Protected before AI API)</h4>
                                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                                             {selectedClient.pii_blocklist.map(term => (
                                                 <span key={term} className="badge badge--blocks">🔒 {term}</span>
@@ -1003,7 +1003,7 @@ export function ClientsPage() {
                             )}
                         </div>
                     ) : (
-                        <div className="empty-state">Select or create an SME client to inspect processes and contacts.</div>
+                        <div className="empty-state">Select or create a company to inspect processes and contacts.</div>
                     )}
                 </div>
             )}

@@ -353,7 +353,7 @@ export function SettingsPage() {
                                 disabled={!isAdmin || Boolean(company)}
                                 title={
                                     isAdmin
-                                        ? 'Reset seeded demo portfolio (real SME clients and sealed reports are preserved)'
+                                        ? 'Reset seeded demo portfolio (real companies and sealed reports are preserved)'
                                         : 'Admin role required to reset demo data'
                                 }
                                 onClick={handleResetData}
@@ -458,7 +458,7 @@ export function SettingsPage() {
                                                 }))
                                             }
                                         >
-                                            <option value="consultant">Consultant</option>
+                                            <option value="consultant">Editor</option>
                                             <option value="viewer">Viewer (Read-Only)</option>
                                             {!company && <option value="admin">Admin</option>}
                                         </select>

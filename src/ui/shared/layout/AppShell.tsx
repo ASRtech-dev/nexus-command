@@ -53,7 +53,7 @@ interface NavItemDef {
 const NAV_SECTIONS: Array<{ sectionKey: string; fallback: string; items: NavItemDef[] }> = [
     {
         sectionKey: 'sidebar.sec_consulting',
-        fallback: 'AI Consulting Flow',
+        fallback: 'Process Improvement',
         items: [
             { to: '/', labelKey: 'nav.dashboard', fallback: 'Command Center', Icon: LayoutDashboard },
             { to: '/studio', labelKey: 'nav.studio', fallback: 'AI Process Studio', Icon: Workflow },

@@ -25,7 +25,7 @@ The installation administrator can open each company in the local directory usin
 
 **Backend RBAC Roles:**
 - **`admin`**: Full access, including user registration, destructive deletes (when no SOP 04 sealed reports block deletion), demo portfolio reset, and catalog n8n deployments.
-- **`consultant`**: Full day-to-day consulting workflows (clients, processes, ingestion, 17 methodologies, verified AI agents, compilers, release gate evaluation, sealing reports).
+- **`consultant`** (shown as **Editor**): Full day-to-day process improvement work (clients, processes, ingestion, 17 methodologies, verified AI agents, compilers, release gate evaluation, sealing reports).
 - **`viewer`**: Read-only inspection across CRM, processes, ingestion documents/search, circuit breakers, reports, and audit logs.
 - **`automation`**: Scoped internal principal granted strictly via constant-time `X-Nexus-Webhook-Secret` / HMAC-SHA256 for n8n workflows.
 
@@ -82,9 +82,9 @@ On smaller viewports, the sidebar slides out as a mobile drawer (closed via the 
 The CRM (`src/ui/clients/ClientsPage.tsx`) manages PostgreSQL SME accounts, client PII blocklists, stakeholder contacts, transformation programs, and Business Processes. Selecting any client automatically synchronizes/links its corresponding local Roadmap/Architecture/Risks program via `ProgramService.ensureLinkedProgram`. In a company-bound session, Company profile opens Contacts by default and the account list and creation controls are hidden.
 
 ### 4.1 Company profile and account administration
-- **`＋ New SME Client`** (toggles to **`✕ Cancel`**): Opens the inline **New SME Client Account** form:
-  - **Fields:** `Company Name *`, `Industry`, `Stage` (`Lead`, `Discovery`, `Proposal`, `Active`, `Retainer`, `Churned`), `Country`, `Size`, `Baseline Hourly Rate (€/$)`, `Monthly Retainer (€/$)`, `Tech Stack (comma-separated)`, `PII Blocklist Terms (redacted before Gemini)`, and `Consulting Notes`.
-  - **`Create Client`**: Posts to `POST /api/v1/clients`, refreshes the PostgreSQL list, and selects the new account.
+- **`＋ New Company`** (toggles to **`✕ Cancel`**): Opens the inline **New company** form:
+  - **Fields:** `Company Name *`, `Industry`, `Stage` (`Lead`, `Discovery`, `Proposal`, `Active`, `Retainer`, `Churned`), `Country`, `Size`, `Baseline Hourly Rate (€/$)`, `Monthly Retainer (€/$)`, `Tech Stack (comma-separated)`, `PII Blocklist Terms (redacted before Gemini)`, and `Notes`.
+  - **`Create Company`**: Posts to `POST /api/v1/clients`, refreshes the PostgreSQL list, and selects the new account.
   - **`Cancel`**: Closes the form without saving.
 - **Dismissible Feedback Banner (`✕`)**: Confirms creation, NetworkX analysis summaries, or displays errors.
 

@@ -102,13 +102,13 @@ Double-click **`Detener_Nexus_Command.bat`** (or run `docker compose stop`). Per
 
 ---
 
-## 6. Recommended End-to-End Consulting Workflow (8 Steps)
+## 6. Recommended End-to-End Workflow (8 Steps)
 
-Use this sequence to run a full SME consulting engagement from initial interview to cryptographically sealed delivery:
+Use this sequence to improve one process, from the first interview to the sealed report:
 
-1. **Create or Select SME Account (`/clients`):** Add the client's industry, hourly rate baseline, tech stack, stakeholder contacts, and **PII Blocklist terms** so client names and codenames are automatically redacted before any LLM call.
+1. **Create or Select a Company (`/clients`):** Add its industry, hourly rate baseline, tech stack, stakeholder contacts, and **PII Blocklist terms** so company names and codenames are automatically redacted before any LLM call.
 2. **Ingest Discovery Evidence (`/studio` → Tab 1):** Upload interview audio/PDF/DOCX or paste notes (or click **`⚡ Load Sample SME Interview (with PII)`**), run **`🛡️ Ingest, Redact PII & Index RAG`**, test **`🔍 Run Gap Hunter`** to uncover contradictions across transcripts, and click **`＋ Create As-Is Business Process from Discovery`**.
-3. **Run Quantitative Diagnostics (`/studio` → Tab 2):** Set the consultant hourly rate and CFO scenario (`Conservative 0.7×`, `Base 1.0×`, `Optimistic 1.25×`), then click **`🔬 Run 17 Methodologies + OPI-P + ROI`**.
+3. **Run Quantitative Diagnostics (`/studio` → Tab 2):** Set the build cost per hour and CFO scenario (`Conservative 0.7×`, `Base 1.0×`, `Optimistic 1.25×`), then click **`🔬 Run 17 Methodologies + OPI-P + ROI`**.
 4. **Inspect All 7 Process Maps (`/studio` Tabs 2 & 3):** Switch across **Swimlanes (H/V + BPMN)**, **Flow Graph**, **Blast Radius & SPOF**, **Service Blueprint**, **VSM + Yamazumi**, **As-Is vs. To-Be**, and **SIPOC & RACI** to pinpoint bottlenecks, waste, and handoffs.
 5. **Co-Design & Prepare the Target State (`/studio` → Design To-Be & SOP):** Simulate, review and save a To-Be revision. Use **Systems and handoffs** to validate system assignments, then compile and publish the selected governance records. Record material decisions separately and use Implementation to review readiness before preparing an inactive n8n draft.
 6. **Govern Delivery Across Modules (`/architecture`, `/roadmap`, `/initiatives`, `/risks`, `/adr`, `/releases`):**
@@ -122,7 +122,7 @@ Use this sequence to run a full SME consulting engagement from initial interview
 ## 7. Synthetic SME Dry-Run Kit & Quick Local Troubleshooting
 
 ### End-to-End Synthetic SME Simulation (`caso_simulado_pyme/`)
-To rehearse a full consulting engagement with 100% synthetic data (*SolerPack Distribución S.L.*, fictional IBANs/NIFs/emails):
+To rehearse the full workflow with 100% synthetic data (*SolerPack Distribución S.L.*, fictional IBANs/NIFs/emails):
 1. Open `caso_simulado_pyme/00_BRIEF_EMPRESA_Y_PRESUPUESTO.md` and create **`SolerPack Distribución PyME`** in `/clients` (`34 €/h`, retainer `950 €/month`, plus its PII Blocklist).
 2. Upload files `01`–`05` in `/studio` → Tab 1 (or drop them into `shared_intake/solerpack/` with `WF-A1` active in local n8n).
 3. Optional voice test: record the 60-second script in `caso_simulado_pyme/06_guion_grabacion_audio_60s.md` (`.mp3`/`.wav`/`.m4a`) and upload it in Tab 1 to test local `faster-whisper` transcription + PII pseudonymization.
