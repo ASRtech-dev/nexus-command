@@ -1,0 +1,52 @@
+1
+00:00:00,070 --> 00:00:01,285
+Fix the process.
+
+2
+00:00:01,320 --> 00:00:02,338
+Then automate.
+
+3
+00:00:02,670 --> 00:00:05,930
+Nexus Command links
+five sources to one process.
+
+4
+00:00:06,110 --> 00:00:09,057
+AI maps the work.
+Your team checks each step.
+
+5
+00:00:09,580 --> 00:00:11,735
+Retyping data takes 13 minutes.
+
+6
+00:00:11,770 --> 00:00:13,836
+The wait? Over 21 hours.
+
+7
+00:00:14,030 --> 00:00:17,982
+The redesign cuts projected lead time
+from 55 hours to 5.
+
+8
+00:00:18,140 --> 00:00:21,592
+Your team signs off on the design
+and the new procedure.
+
+9
+00:00:22,300 --> 00:00:25,759
+Nexus turns those same steps
+into an n8n workflow.
+
+10
+00:00:26,920 --> 00:00:28,740
+A draft, ready for your review.
+
+11
+00:00:30,440 --> 00:00:31,433
+Less friction.
+
+12
+00:00:31,980 --> 00:00:32,952
+More flow.

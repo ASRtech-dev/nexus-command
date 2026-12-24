@@ -1,10 +1,42 @@
-# Nexus Command
+<div align="center">
 
-Open-source workspace for improving your company's processes. Collect evidence (interviews, documents, e-mails), turn it into a process map, measure what to improve, design the new version and prepare its automation in n8n. It runs on your own computer with Docker, and you choose the AI model.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+  <img src="docs/images/logo-light.png" alt="Nexus Command" width="380">
+</picture>
 
-*[Español más abajo](#en-español)*
+### Fix the process. Then automate.
 
-Created by **Alejandro Sanchez Ramirez** · [Apache License 2.0](LICENSE)
+Open-source workspace for improving your company's processes.<br>
+It runs on your own computer, and you choose the AI model.
+
+[![CI](https://github.com/ASRtech-dev/nexus-command/actions/workflows/ci.yml/badge.svg)](https://github.com/ASRtech-dev/nexus-command/actions/workflows/ci.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-0ea5e9)](LICENSE)
+[![Runs with Docker](https://img.shields.io/badge/runs_with-Docker-0b1623?logo=docker&logoColor=white)](#get-started)
+[![Automation: n8n](https://img.shields.io/badge/automation-n8n-ea4b71?logo=n8n&logoColor=white)](infra/n8n/README.md)
+
+[Watch](#watch) · [What it does](#what-it-does) · [See it](#see-it) · [Get started](#get-started) · [Docs](#documentation) · [Español](#en-español)
+
+</div>
+
+## Watch
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<a href="docs/videos/follow-the-work.mp4"><img src="docs/images/follow-the-work.webp" alt="Preview: a manual Excel step is found, removed, and the approved process becomes an n8n draft"></a>
+<br><b><a href="docs/videos/follow-the-work.mp4">▶ Follow the work</a></b> · 37 s<br>
+One process, from evidence to an n8n draft.
+</td>
+<td width="50%" valign="top">
+<a href="docs/videos/inside-the-guardrails.mp4"><img src="docs/images/inside-the-guardrails.webp" alt="Preview: personal data is replaced before AI use, sources are compared and a release gate is checked"></a>
+<br><b><a href="docs/videos/inside-the-guardrails.mp4">▶ Inside the guardrails</a></b> · 50 s<br>
+Data protection, checked numbers and approvals.
+</td>
+</tr>
+</table>
+
+Select a preview to open the full video with sound. The companies, people and figures are fictional.
 
 ## What it does
 
@@ -95,7 +127,7 @@ The sample companies, people and documents in this repository are fictional.
 
 Nexus Command es un espacio de trabajo de código abierto para mejorar los procesos de tu empresa. Reúne evidencias (entrevistas, documentos, correos), las convierte en un mapa del proceso, mide qué conviene mejorar, ayuda a diseñar la versión nueva y prepara su automatización en n8n. Funciona en tu ordenador con Docker y tú eliges el modelo de IA.
 
-Las [capturas de arriba](#see-it) muestran la aplicación con una empresa ficticia.
+Los [dos vídeos](#watch) (en inglés) y las [capturas](#see-it) muestran la aplicación con una empresa ficticia.
 
 Necesitas Docker Desktop, Node.js 22.22 o superior y unos 10 GB libres. Descarga el proyecto y ejecuta:
 
@@ -110,4 +142,4 @@ Antes de enviar texto a la IA, Nexus sustituye los datos personales que detecta 
 
 ## License
 
-Copyright 2026 Alejandro Sanchez Ramirez. Licensed under the [Apache License 2.0](LICENSE).
+Created by **Alejandro Sanchez Ramirez**. Copyright 2026. Licensed under the [Apache License 2.0](LICENSE).
