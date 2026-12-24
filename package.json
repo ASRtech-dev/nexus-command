@@ -72,6 +72,6 @@
     "url": "git+https://github.com/ASRtech-dev/nexus-command.git"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.22"
   }
 }

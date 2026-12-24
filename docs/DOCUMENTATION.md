@@ -75,7 +75,7 @@ This documentation suite covers **every screen, tab, view, button, form, modal, 
 
 ### Prerequisites
 - **Docker Desktop** (running locally on Windows, macOS, or Linux)
-- **Node.js 20.19+** and `npm`
+- **Node.js 22.22+** and `npm`
 - Optional: **your own AI model** ([AI models](AI_MODELS.md)). If omitted, or if `PRIVACY_MODE=local_only`, every deterministic engine and fallback mode still runs at \$0 completely offline.
 
 ### Step 1 — Run the setup wizard

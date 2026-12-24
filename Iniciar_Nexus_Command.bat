@@ -15,7 +15,7 @@ if exist ".env" goto env_ok
 echo Primera vez: se abre el asistente de instalacion.
 where node >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Hace falta Node.js 20.19 o superior: https://nodejs.org
+    echo [ERROR] Hace falta Node.js 22.22 o superior: https://nodejs.org
     pause
     exit /b 1
 )

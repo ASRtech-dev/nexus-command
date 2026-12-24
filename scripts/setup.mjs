@@ -147,7 +147,7 @@ const healthUrl = env => `http://127.0.0.1:${env.BACKEND_PORT || 8000}/api/v1/he
 function checkPrerequisites() {
     step('Checking this computer', 'Comprobando este equipo');
     const major = Number(process.versions.node.split('.')[0]);
-    if (major < 20) throw new SetupError(t('Node.js 20 or newer is required: https://nodejs.org', 'Se necesita Node.js 20 o superior: https://nodejs.org'));
+    if (major < 22) throw new SetupError(t('Node.js 22 or newer is required: https://nodejs.org', 'Se necesita Node.js 22 o superior: https://nodejs.org'));
     ok(`Node.js ${process.versions.node}`);
     if (!run('docker', ['--version']).ok) {
         throw new SetupError(t('Docker is not installed. Get Docker Desktop: https://docs.docker.com/get-docker/', 'Docker no está instalado. Descarga Docker Desktop: https://docs.docker.com/get-docker/'));

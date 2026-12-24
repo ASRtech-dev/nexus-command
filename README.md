@@ -16,7 +16,7 @@ Created by **Alejandro Sanchez Ramirez** · [Apache License 2.0](LICENSE)
 
 ## Get started
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose), [Node.js](https://nodejs.org) 20.19 or newer, and about 10 GB of free disk space.
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose), [Node.js](https://nodejs.org) 22.22 or newer, and about 10 GB of free disk space.
 
 ```bash
 git clone https://github.com/ASRtech-dev/nexus-command.git
@@ -64,7 +64,7 @@ The sample companies, people and documents in this repository are fictional.
 
 Nexus Command es un espacio de trabajo de código abierto para mejorar los procesos de tu empresa. Reúne evidencias (entrevistas, documentos, correos), las convierte en un mapa del proceso, mide qué conviene mejorar, ayuda a diseñar la versión nueva y prepara su automatización en n8n. Funciona en tu ordenador con Docker y tú eliges el modelo de IA.
 
-Necesitas Docker Desktop, Node.js 20.19 o superior y unos 10 GB libres. Descarga el proyecto y ejecuta:
+Necesitas Docker Desktop, Node.js 22.22 o superior y unos 10 GB libres. Descarga el proyecto y ejecuta:
 
 ```bash
 npm run setup
