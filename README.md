@@ -14,6 +14,37 @@ Created by **Alejandro Sanchez Ramirez** · [Apache License 2.0](LICENSE)
 - **Automation with n8n.** Export a process as an inactive n8n draft, and use the 10 included workflows for folder intake, alerts, reviews and e-mail.
 - **People decide.** AI output is a draft. Publishing, approving and sealing reports need a person to confirm.
 
+## See it
+
+All screenshots show the app itself with Northline Industrial Supply, a fictional company. The figures are estimates for that example.
+
+![Command Center with the company's process catalog, next action and work in progress](docs/images/command-center.png)
+
+**Follow one process from evidence to results.** The overview shows which version is in use, what is left to do and how the new design compares with today's process.
+
+![Process overview with the eight stages and a before and after comparison](docs/images/process-overview.png)
+
+**See who does what.** The current process as a swimlane map, with handoffs, bottlenecks and the critical path.
+
+![Swimlane map of a customer order process](docs/images/current-map.png)
+
+<details>
+<summary>More screens: diagnosis, release gates and setup guide</summary>
+
+**Diagnosis:** process score, projected savings and a recommendation for each step, calculated in code.
+
+![Diagnosis with process score, savings and step action plan](docs/images/diagnosis.png)
+
+**Release gates:** a rollout stays at "No go" while a required check is missing.
+
+![Release gate with a No go result](docs/images/release-gates.png)
+
+**Setup & guide:** the state of your installation and the steps for your first process.
+
+![Setup and guide page with the installation status](docs/images/setup-guide.png)
+
+</details>
+
 ## Get started
 
 You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or Docker Engine with Compose), [Node.js](https://nodejs.org) 22.22 or newer, and about 10 GB of free disk space.
@@ -63,6 +94,8 @@ The sample companies, people and documents in this repository are fictional.
 ## En español
 
 Nexus Command es un espacio de trabajo de código abierto para mejorar los procesos de tu empresa. Reúne evidencias (entrevistas, documentos, correos), las convierte en un mapa del proceso, mide qué conviene mejorar, ayuda a diseñar la versión nueva y prepara su automatización en n8n. Funciona en tu ordenador con Docker y tú eliges el modelo de IA.
+
+Las [capturas de arriba](#see-it) muestran la aplicación con una empresa ficticia.
 
 Necesitas Docker Desktop, Node.js 22.22 o superior y unos 10 GB libres. Descarga el proyecto y ejecuta:
 
